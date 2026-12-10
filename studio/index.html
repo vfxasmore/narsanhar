@@ -1,0 +1,1205 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NARSANHAR • Part I — Unified Studio OS v2</title>
+<style>
+  :root {
+    --bg: #080a0e;
+    --panel: #11141b;
+    --panel-2: #181c26;
+    --border: #272d3b;
+    --text: #eef1f6;
+    --muted: #8f98ab;
+    --crimson: #ef233c;
+    --cyan: #38bdf8;
+    --amber: #f59e0b;
+    --emerald: #10b981;
+    --purple: #a855f7;
+    --scale: 1.02;
+    --radius: 12px;
+    --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --font-mono: 'JetBrains Mono', 'Fira Code', Consolas, monospace;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { font-size: calc(16px * var(--scale)); }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-sans);
+    font-size: clamp(0.9rem, 0.88rem + 0.18vw, 1.05rem);
+    line-height: 1.55;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  header {
+    background: rgba(17, 20, 27, 0.96);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px clamp(14px, 2.2vw, 30px);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 60;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  .badge-v2 {
+    background: var(--crimson);
+    color: #fff;
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    font-weight: 800;
+    padding: 4px 9px;
+    border-radius: 5px;
+    letter-spacing: 0.08em;
+  }
+  .brand h1 { font-size: clamp(1.05rem, 1rem + 0.4vw, 1.35rem); font-weight: 800; }
+  .brand h1 span { color: var(--crimson); }
+  .brand small { color: var(--muted); font-family: var(--font-mono); font-size: 0.74rem; display: block; }
+
+  .hdr-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .countdown-box {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    padding: 5px 11px;
+    border-radius: 8px;
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--amber);
+    font-weight: 700;
+  }
+  .btn, .sel {
+    background: var(--panel-2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 6px 11px;
+    border-radius: 7px;
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+  }
+  .btn:hover, .sel:hover { border-color: var(--cyan); }
+  .btn-emerald { background: rgba(16,185,129,0.16); border-color: var(--emerald); color: var(--emerald); }
+  .btn-cyan { background: rgba(56,189,248,0.14); border-color: var(--cyan); color: var(--cyan); }
+  .btn-red { background: var(--crimson); border-color: var(--crimson); color: #fff; }
+  .sync-badge { font-family: var(--font-mono); font-size: 0.72rem; padding: 4px 9px; border-radius: 99px; background: #1e232e; color: var(--muted); }
+  .sync-badge.dirty { background: rgba(245,158,11,0.18); color: var(--amber); }
+  .sync-badge.ok { background: rgba(16,185,129,0.18); color: var(--emerald); }
+
+  nav {
+    background: var(--panel);
+    border-bottom: 1px solid var(--border);
+    padding: 0 clamp(14px, 2.2vw, 30px);
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+  }
+  .tab-btn {
+    background: transparent;
+    border: none;
+    color: var(--muted);
+    padding: 13px 16px;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    white-space: nowrap;
+  }
+  .tab-btn:hover { color: var(--text); }
+  .tab-btn.active { color: #fff; border-bottom-color: var(--crimson); }
+
+  main { flex: 1; padding: clamp(14px, 2vw, 26px) clamp(14px, 2.2vw, 30px); width: 100%; }
+  .view { display: none; }
+  .view.active { display: block; animation: fadeIn 0.16s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; margin-bottom: 18px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-bottom: 18px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-bottom: 18px; }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+  }
+  .card h3 { font-size: 1rem; margin-bottom: 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .label { font-family: var(--font-mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+  .tag { display: inline-block; font-family: var(--font-mono); font-size: 0.68rem; font-weight: 700; padding: 2px 7px; border-radius: 4px; text-transform: uppercase; }
+  .tag-red { background: rgba(239,35,60,0.16); color: #ff6b7d; border: 1px solid rgba(239,35,60,0.35); }
+  .tag-cyan { background: rgba(56,189,248,0.14); color: var(--cyan); border: 1px solid rgba(56,189,248,0.3); }
+  .tag-amber { background: rgba(245,158,11,0.14); color: var(--amber); border: 1px solid rgba(245,158,11,0.3); }
+  .tag-green { background: rgba(16,185,129,0.14); color: var(--emerald); border: 1px solid rgba(16,185,129,0.3); }
+  .tag-purple { background: rgba(168,85,247,0.14); color: #c084fc; border: 1px solid rgba(168,85,247,0.3); }
+  code { background: #1e232e; padding: 2px 6px; border-radius: 4px; font-family: var(--font-mono); font-size: 0.84em; color: var(--cyan); }
+
+  /* Flowchart Nodes */
+  .flow-board { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px; margin-bottom: 18px; }
+  .flow-col { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .node-card { background: var(--panel-2); border: 1.5px solid var(--border); border-radius: 9px; padding: 12px; cursor: pointer; transition: 0.15s; }
+  .node-card:hover { border-color: var(--cyan); transform: translateY(-2px); }
+  .node-bar { height: 6px; background: #090b0f; border-radius: 99px; margin-top: 8px; overflow: hidden; }
+  .node-fill { height: 100%; background: var(--emerald); width: 0%; transition: width 0.25s; }
+
+  /* Controls & Shot Explorer */
+  .controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; background: var(--panel); border: 1px solid var(--border); padding: 12px; border-radius: var(--radius); margin-bottom: 16px; }
+  .search-input { background: var(--bg); border: 1px solid var(--border); color: var(--text); padding: 8px 12px; border-radius: 7px; font-size: 0.88rem; min-width: min(100%, 240px); flex: 1; }
+  .filter-btn { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 7px 12px; border-radius: 7px; font-size: 0.8rem; font-weight: 600; cursor: pointer; }
+  .filter-btn.active { background: var(--crimson); color: #fff; border-color: var(--crimson); }
+
+  .explorer-layout { display: grid; grid-template-columns: minmax(340px, 0.88fr) 1.35fr; gap: 18px; align-items: start; }
+  .shot-list { display: flex; flex-direction: column; gap: 7px; max-height: calc(100vh - 220px); overflow-y: auto; padding-right: 5px; }
+  .shot-row { background: var(--panel); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .shot-row:hover { border-color: #475569; background: var(--panel-2); }
+  .shot-row.selected { border-color: var(--cyan); background: rgba(56,189,248,0.09); }
+  .shot-id { font-family: var(--font-mono); font-weight: 800; color: var(--cyan); min-width: 46px; }
+  .shot-t { font-family: var(--font-mono); font-size: 0.76rem; color: var(--muted); min-width: 38px; }
+  .shot-title { font-weight: 600; font-size: 0.9rem; flex: 1; }
+  .mini-dots { display: flex; gap: 3px; }
+  .dot { width: 8px; height: 8px; border-radius: 2px; background: #262c3a; }
+  .dot.on { background: var(--emerald); }
+
+  /* Inspector */
+  .inspector { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px 20px; position: sticky; top: 82px; }
+  .sb-panel-wrap { background: #fff; border-radius: 8px; overflow: hidden; border: 2px solid var(--border); position: relative; aspect-ratio: 37 / 20; width: 100%; margin-bottom: 12px; cursor: pointer; }
+  .sb-panel-crop { width: 100%; height: 100%; background-repeat: no-repeat; background-size: 364.502% 476%; }
+  .sb-caption { position: absolute; bottom: 8px; right: 8px; background: rgba(11,13,17,0.85); color: #fff; font-family: var(--font-mono); font-size: 0.7rem; padding: 3px 8px; border-radius: 4px; }
+
+  .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
+  .step-pill { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 5px 11px; border-radius: 99px; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; cursor: pointer; user-select: none; }
+  .step-pill.done { background: rgba(16,185,129,0.18); border-color: var(--emerald); color: var(--emerald); }
+
+  .insp-box { background: var(--bg); border: 1px solid var(--border); border-radius: 7px; padding: 10px 12px; font-size: 0.9rem; margin-bottom: 10px; }
+  .trick-box { border-left: 3px solid var(--cyan); }
+  .audio-box { border-left: 3px solid var(--amber); }
+
+  .ref-strip { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 8px; margin-top: 8px; }
+  .ref-thumb { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; overflow: hidden; cursor: pointer; }
+  .ref-thumb img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; }
+  .ref-thumb span { display: block; font-size: 0.68rem; font-family: var(--font-mono); padding: 4px 6px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  /* Scratchpad & Modals */
+  textarea.notes-area { width: 100%; background: var(--bg); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 10px; font-family: var(--font-sans); font-size: 0.88rem; resize: vertical; min-height: 76px; }
+  .modal-bg { position: fixed; inset: 0; background: rgba(0,0,0,0.82); backdrop-filter: blur(8px); z-index: 200; display: none; align-items: center; justify-content: center; padding: 20px; }
+  .modal-bg.open { display: flex; }
+  .modal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; max-width: 960px; width: 100%; max-height: 92vh; overflow-y: auto; }
+  .modal-card img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 8px; background: #000; }
+
+  @media (max-width: 980px) {
+    .explorer-layout { grid-template-columns: 1fr; }
+    .inspector { position: static; order: -1; }
+    .shot-list { max-height: 50vh; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <span class="badge-v2">STUDIO OS v2</span>
+    <div>
+      <h1>नरसंहार <span>NARSANHAR</span> • UNIFIED PRODUCTION OS</h1>
+      <small>Blender 5.2.4 LTS • MetaHumans + Marvelous Designer • ZIP EXR (16b RGBA / 32b Utility) • Nuke & Resolve</small>
+    </div>
+  </div>
+  <div class="hdr-controls">
+    <div class="countdown-box" id="countdown">LOCK: 2027-03-01</div>
+    <select class="sel" id="user-role" onchange="setUser(this.value)" title="Active Co-Director">
+      <option value="Ashish">User: Ashish</option>
+      <option value="Aayush">User: Aayush</option>
+    </select>
+    <span class="sync-badge" id="sync-status">Local Only</span>
+    <button class="btn btn-emerald" id="push-btn" onclick="pushToCloud()">Push ⇧</button>
+    <button class="btn btn-cyan" id="pull-btn" onclick="pullFromCloud()">Pull ⇩</button>
+    <button class="btn" onclick="openCloudModal()">Sync Setup</button>
+    <button class="btn" onclick="exportJSON()">Backup JSON</button>
+    <button class="btn" onclick="setScale(0.9)">A-</button>
+    <button class="btn" onclick="setScale(1.02)">A</button>
+    <button class="btn" onclick="setScale(1.18)">A+</button>
+  </div>
+</header>
+
+<nav>
+  <button class="tab-btn active" onclick="switchTab('dash', this)">01. Pipeline & Dashboard</button>
+  <button class="tab-btn" onclick="switchTab('shots', this)">02. Unified Shot Explorer (147 Boards)</button>
+  <button class="tab-btn" onclick="switchTab('assets', this)">03. Assets, 8 Envs & Mocap</button>
+  <button class="tab-btn" onclick="switchTab('tools', this)">04. Addons, Libraries & Recipes</button>
+</nav>
+
+<main>
+  <!-- TAB 1: DASHBOARD -->
+  <section id="tab-dash" class="view active">
+    <div class="flow-board">
+      <div class="flow-col">
+        <div class="label">00 • Pre-Prod (Locked)</div>
+        <div class="node-card" style="border-color:var(--emerald)">
+          <h3>Script & 147 Boards <span style="color:var(--emerald)">100%</span></h3>
+          <p>4:54 locked cut, Concept Art, Moodboards & VFXASM Audio Spotting.</p>
+          <div class="node-bar"><div class="node-fill" style="width:100%"></div></div>
+        </div>
+      </div>
+      <div class="flow-col">
+        <div class="label">01 • Build & Mocap</div>
+        <div class="node-card" onclick="goTab(2)">
+          <h3>Assets & 6 Props <span id="pct-assets" style="color:var(--cyan)">0%</span></h3>
+          <p>Model → Tex → Shade → LookDev → Ready.</p>
+          <div class="node-bar"><div class="node-fill" id="bar-assets"></div></div>
+        </div>
+        <div class="node-card" onclick="goTab(2)">
+          <h3>8 Master Environments <span id="pct-envs" style="color:var(--cyan)">0%</span></h3>
+          <p>Trench, Forest, Houses, Offices, Lab, Street.</p>
+          <div class="node-bar"><div class="node-fill" id="bar-envs"></div></div>
+        </div>
+        <div class="node-card" onclick="goTab(2)">
+          <h3>MetaHumans, MD & Mocap <span id="pct-cast" style="color:var(--cyan)">0%</span></h3>
+          <p>Marvelous Designer (.abc) + UE Face + RGB Body.</p>
+          <div class="node-bar"><div class="node-fill" id="bar-cast"></div></div>
+        </div>
+      </div>
+      <div class="flow-col">
+        <div class="label">02 • Rolling 3D & EXR</div>
+        <div class="node-card" onclick="goTab(1)">
+          <h3>Shot Assembly & FX <span id="pct-3d" style="color:var(--amber)">0%</span></h3>
+          <p>Mocap/Anim → MD/FX → Cam/Light (2.39:1).</p>
+          <div class="node-bar"><div class="node-fill" id="bar-3d" style="background:var(--amber)"></div></div>
+        </div>
+        <div class="node-card" onclick="goTab(1)">
+          <h3>ZIP EXR Renders <span id="pct-exr" style="color:var(--amber)">0%</span></h3>
+          <p>16-bit RGBA/Light AOVs + 32-bit Utility.</p>
+          <div class="node-bar"><div class="node-fill" id="bar-exr" style="background:var(--amber)"></div></div>
+        </div>
+      </div>
+      <div class="flow-col">
+        <div class="label">03 • Nuke & Resolve</div>
+        <div class="node-card" onclick="goTab(1)">
+          <h3>Nuke Compositing <span id="pct-nuke" style="color:var(--emerald)">0%</span></h3>
+          <p>Light Groups, Cryptomatte, Mist, Halation, Grain.</p>
+          <div class="node-bar"><div class="node-fill" id="bar-nuke"></div></div>
+        </div>
+        <div class="node-card" onclick="goTab(1)">
+          <h3>Edit, Sound & Grade <span id="pct-edit" style="color:var(--emerald)">0%</span></h3>
+          <p>VFXASM Audio Mix + DaVinci Resolve Master.</p>
+          <div class="node-bar"><div class="node-fill" id="bar-edit"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="grid-2">
+      <div class="card">
+        <h3>Locked Production Spec (Blender 5.2.4 LTS + Nuke) <span class="tag tag-cyan">Mandatory</span></h3>
+        <ul style="padding-left:18px; font-size:0.9rem;">
+          <li style="margin-bottom:6px;"><strong>Multilayer EXR (ZIP):</strong> Use two Compositor <code>File Output</code> nodes—<code>16-bit Half Float (ZIP)</code> for RGBA + Light Groups (<code>Key, Fill, Rim, FX, Env</code>) + <code>32-bit Full Float (ZIP)</code> for Utility (<code>Cryptomatte, Mist/Z, Vector</code>).</li>
+          <li style="margin-bottom:6px;"><strong>Marvelous Designer Cloth:</strong> Simulate all hero outfits in Marvelous Designer and export <code>Alembic (.abc)</code> caches to Blender 5.2 (zero cloth-explosions on MetaHumans).</li>
+          <li style="margin-bottom:6px;"><strong>Mocap Pipeline:</strong> Body via RGB Mocap (Humans + Unit-07 body-only); Face via UE Markerless Facial Mocap → MetaHuman rig in Blender.</li>
+          <li><strong>Hardware Split:</strong> <strong>RTX 5080 (64GB)</strong> handles Act I VDBs, Act III Forest & Nuke; <strong>RTX 5070 Ti (32GB)</strong> handles Interiors, Lab & Cycles Texture Cache renders.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3>Co-Director Shared Scratchpad <span class="tag tag-amber">Syncs to Sheet</span></h3>
+        <textarea class="notes-area" id="global-scratch" placeholder="Write daily tasks, render queue notes, mocap session reminders..." oninput="saveScratch(this.value)" style="min-height:145px;"></textarea>
+      </div>
+    </div>
+  </section>
+
+  <!-- TAB 2: UNIFIED SHOT EXPLORER -->
+  <section id="tab-shots" class="view">
+    <div class="controls">
+      <input type="text" id="shot-q" class="search-input" placeholder="Search shot ID (27B), keyword (NIRA, RPG, 2.5D, Ivy)..." oninput="renderShots()">
+      <select class="sel" id="env-filter" onchange="renderShots()">
+        <option value="ALL">All 8 Environments</option>
+        <option value="Trench">1. Trench</option>
+        <option value="Forest">2. Forest</option>
+        <option value="Agastya House">3. Agastya's House</option>
+        <option value="Aditya Office">4. Aditya's Office</option>
+        <option value="Control Room">5. Battlefield Control Room</option>
+        <option value="Agastya Office">6. Agastya's Office (Cubicles)</option>
+        <option value="The Lab">7. The Lab</option>
+        <option value="City Street">8. City Street</option>
+      </select>
+      <button class="filter-btn active" onclick="setShotFilter('ALL', this)">All (147)</button>
+      <button class="filter-btn" onclick="setShotFilter('ACT1', this)">Act I</button>
+      <button class="filter-btn" onclick="setShotFilter('ACT2', this)">Act II</button>
+      <button class="filter-btn" onclick="setShotFilter('ACT3', this)">Act III</button>
+      <button class="filter-btn" onclick="setShotFilter('RDY_EXR', this)">Ready for EXR</button>
+      <button class="filter-btn" onclick="setShotFilter('RDY_NUKE', this)">Ready for Nuke</button>
+      <button class="filter-btn" onclick="setShotFilter('ASHISH', this)">Ashish</button>
+      <button class="filter-btn" onclick="setShotFilter('AAYUSH', this)">Aayush</button>
+    </div>
+
+    <div class="explorer-layout">
+      <div class="shot-list" id="shot-list"></div>
+      <div class="inspector" id="shot-inspector"></div>
+    </div>
+  </section>
+
+  <!-- TAB 3: ASSETS, 8 ENVS & MOCAP -->
+  <section id="tab-assets" class="view">
+    <h3 style="margin-bottom:10px;">Hero Characters & 6 Narrative Props</h3>
+    <div class="grid-3" id="grid-assets"></div>
+    <h3 style="margin-bottom:10px;">8 Master Environments (Lock Base Lighting First)</h3>
+    <div class="grid-4" id="grid-envs"></div>
+    <h3 style="margin-bottom:10px;">MetaHumans, Marvelous Designer, Mocap & Post Templates</h3>
+    <div class="grid-3" id="grid-cast"></div>
+  </section>
+
+  <!-- TAB 4: ADDONS, LIBRARIES & RECIPES -->
+  <section id="tab-tools" class="view">
+    <div class="controls">
+      <button class="filter-btn active" onclick="renderTools('ALL', this)">All Tools & Libraries</button>
+      <button class="filter-btn" onclick="renderTools('FREE', this)">Free / Built-In</button>
+      <button class="filter-btn" onclick="renderTools('PAID', this)">Paid / External Pro</button>
+      <button class="filter-btn" onclick="renderTools('LIB', this)">Asset & Material Libraries</button>
+    </div>
+    <div class="grid-3" id="tools-grid"></div>
+    <h3 style="margin:14px 0 10px;">6 Secret Sauce Photorealism Recipes</h3>
+    <div class="grid-2" id="recipes-grid"></div>
+  </section>
+</main>
+
+<!-- CLOUD SYNC MODAL -->
+<div class="modal-bg" id="cloud-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-card" style="max-width:560px;">
+    <h3 style="margin-bottom:10px;">Google Sheets 2-Way Sync Setup</h3>
+    <p style="font-size:0.88rem; color:var(--muted); margin-bottom:12px;">Paste your deployed Google Apps Script Web App URL (see <code>SETUP_GUIDE.md</code>). Both Ashish and Aayush use the same URL to merge progress by timestamp.</p>
+    <input type="text" id="gas-url-input" class="search-input" style="width:100%; margin-bottom:12px;" placeholder="https://script.google.com/macros/s/.../exec">
+    <div style="display:flex; gap:10px; justify-content:flex-end;">
+      <button class="btn" onclick="document.getElementById('cloud-modal').classList.remove('open')">Close</button>
+      <button class="btn btn-red" onclick="saveGasUrl()">Save URL</button>
+    </div>
+  </div>
+</div>
+
+<!-- LIGHTBOX MODAL -->
+<div class="modal-bg" id="lightbox" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-card">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong id="lb-title">Reference</strong>
+      <button class="btn" onclick="document.getElementById('lightbox').classList.remove('open')">Close</button>
+    </div>
+    <img id="lb-img" src="" alt="Reference">
+  </div>
+</div>
+
+<script>
+// Adaptive Asset Path Resolver: Works offline in NARSANHAR_Studio_v2/, on GitHub Pages (/studio/), or standalone via live fallback!
+const LOCAL_BASE = (location.hostname.includes('github.io')) ? '../assets/' : '../Previous Working System/narsanhar-github/assets/';
+const REMOTE_BASE = 'https://mystericgamer.github.io/narsanhar/assets/';
+function assetUrl(rel) { return LOCAL_BASE + rel; }
+function imgFallback(el, rel) { if (!el.dataset.fb) { el.dataset.fb = '1'; el.src = REMOTE_BASE + rel; } }
+
+// Moodboard dataset (injected)
+const MOODBOARD = [
+  {c:'characters',s:'assets/moodboard/01154b1312650835cd972333bb332a26.jpg.webp',t:'ADITYA GOKHALE Reference 1',d:'ADITYA GOKHALE • middle-aged male, professional, likely executive or scientist'},
+  {c:'characters',s:'assets/moodboard/2b90e8cec67f869b7b360e3ad4fb7fbc.jpg.webp',t:'ADITYA GOKHALE Reference 2',d:'ADITYA GOKHALE • middle-aged male, professional, likely executive or scientist'},
+  {c:'characters',s:'assets/moodboard/feaea35fc30e9ecbdb5ac07885b5a06a.jpg.webp',t:'AGASTYA Reference 1',d:'AGASTYA • young adult male, tired, office worker'},
+  {c:'characters',s:'assets/moodboard/1197c1eeaf98ed6e39c309b8d547bb20.jpg.webp',t:'AGASTYA Reference 2',d:'AGASTYA • young adult male, tired, office worker'},
+  {c:'characters',s:'assets/moodboard/0f45db1cbdfb75b91efcf79518d8e68d.jpg.webp',t:'RECEPTIONIST Reference 1',d:'RECEPTIONIST • young adult female, professional, office worker'},
+  {c:'characters',s:'assets/moodboard/1a29746e435d7f2a2df8f2f7c370faf9.jpg.webp',t:'RECEPTIONIST Reference 2',d:'RECEPTIONIST • young adult female, professional, office worker'},
+  {c:'characters',s:'assets/moodboard/fc42eb60fc579d8b3dd98fa6dba0b18e.jpg.webp',t:'SON Reference 1',d:'SON • young male child'},
+  {c:'characters',s:'assets/moodboard/4008ef93485cf14160ec9df18278a7b9.jpg.webp',t:'SON Reference 2',d:'SON • young male child'},
+  {c:'act1',s:'assets/moodboard/fa02c96a470c9853f18d100654b5c42c.jpg.webp',t:'All Quiet on the Western Front (2022) · Edward Berger',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/234f703856626cac16c508c240855924.jpg.webp',t:'Australia (2008) · Baz Luhrmann',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/afaea6c151976c642e656c0c2bdd8ed4.jpg.webp',t:'All Quiet on the Western Front (2022) · Edward Berger',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/1b7f0b1239e0d6c72afa33d616ef5c10.jpg.webp',t:'The Revenant (2015) · Alejandro González Iñárritu',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/571b3887d8eb936f08d3ba8e2eccaced.jpg.webp',t:'Monster Hunter (2020) · Paul W. S. Anderson',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/2a633dfdcd6e584ddd6f64a9ef51dcff.jpg.webp',t:'The Human Condition II: Road to Eternity (1959) · Masaki Kobayashi',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/4954f4675cf6eb3e5d4588797fc74f11.jpg.webp',t:'12 Strong (2018) · Nicolai Fuglsig',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/4f05cf150ac756f65cfb3c7f9f7d4264.jpg.webp',t:'12 Strong (2018) · Nicolai Fuglsig',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/527e0efe28de4b59d3c9a8fd6aca753b.jpg.webp',t:'Saving Private Ryan (1998) · Steven Spielberg',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/d862d31ec4e592179f2abc7dd7a9ddee.jpg.webp',t:'12 Strong (2018) · Nicolai Fuglsig',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/e72e62441852838e6ab256db12e4afec.jpg.webp',t:'1917 · Sam Mendes',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/e366d8e681c3eac41f5ea563b8c60dc8.jpg.webp',t:'Captain Marvel (2019) · Anna Boden, Ryan Fleck',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/d667b21f68d0e6aefced36fb29cf1e06.jpg.webp',t:'Men in Black 3 (2012) · Barry Sonnenfeld',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/2c9bc27c2fef907d92a44d9eaf5ef0cc.jpg.webp',t:'Mars Attacks! (1996) · Tim Burton',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/33291eaa971c9e0675204c32840d7ac4.jpg.webp',t:'Training Day (2001) · Antoine Fuqua',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/1471718eec03782fb6f6f1d5e72de020.jpg.webp',t:'Children Of Men (2006) · Alfonso Cuarón',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/1707732078c482d0d6745ad9a2671852.jpg.webp',t:'Drag Me to Hell (2009) · Sam Raimi',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/5651b158fd14887a473d441d22ae2822.jpg.webp',t:'The Post (2017) · Steven Spielberg',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/6d34f14584d9b02638055a3d79c0ac44.jpg.webp',t:'We Go In at Dawn (2020) · Ben Mole',d:'INT. ADITYA&#39;S OFFICE - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/014e2ff8367f0878c51011001a5b10ab.jpg.webp',t:'The Post (2017) · Steven Spielberg',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/c585c3378fa318e4fe6e9d19c6d433da.jpg.webp',t:'12 Strong (2018) · Nicolai Fuglsig',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/5761e66da3aa1281a1c60fa38e2b4d9f.jpg.webp',t:'12 Strong (2018) · Nicolai Fuglsig',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/2fb2471aa0c1f8d17b935a2c79c25167.jpg.webp',t:'Dear Wendy (2005) · Thomas Vinterberg',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/c2144dcd111a4e43ad9ab65e86d15212.jpg.webp',t:'Revenge (2017) · Coralie Fargeat',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/1aa471d0617f79292b97493854813de7.jpg.webp',t:'Despicable Me (2010) · Pierre Coffin, Chris Renaud',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/f845a1cee602f1083a254d3f1c22e0f3.jpg.webp',t:'Chappie (2015) · Neill Blomkamp',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/f9b819eb3bc8c1a6700690ae94055a06.jpg.webp',t:'Octopussy (1983) · John Glen',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/cda42a96fe50f91296387e4ed39b407d.jpg.webp',t:'The Pickup (2025) · Tim Story',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/c50997b0ae2d43ef74e86e1fd994902a.jpg.webp',t:'Speed (1994) · Jan de Bont',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/d75de0cfe4cbc7f6454005b8ba02b1d1.jpg.webp',t:'Hard Target (1993) · John Woo',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/461a0650514b1a423f2c4748a2fd2478.jpg.webp',t:'Iron Man (2008) · Jon Favreau',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/1bd01d100a9f14127ca57b144bdc7ed8.jpg.webp',t:'Captain America: Civil War (2016) · Russo Brothers',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/522a75c8a91cb9b7547ec34b536824b0.jpg.webp',t:'Pacific Rim (2013) · Guillermo Del Toro',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/b1110ef088db00cb449b1e8c94b770c1.jpg.webp',t:'Before Sunset (2004) · Richard Linklater,',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/95fe11f88e0e62b7cc978fffe2b1b21b.jpg.webp',t:'Patagonia (2010) · Marc Evans',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/adba6800eafb5e335c340fdc826040ac.jpg.webp',t:'Pacific Rim: Uprising (2018) · Steven S. DeKnight',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/6614d43389359ab98f3d661882801a74.jpg.webp',t:'The Criminal (1960) · Joseph Losey',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/ac44612c0d016ce2edac67d16bfecf56.jpg.webp',t:'City of Women (1980) · Federico Fellini',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/4fbc27162a0317613dc7e70cd2501f25.jpg.webp',t:'Tropical Malady (2004) · Apichatpong Weerasethakul',d:'EXT. BATTLEFIELD - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/65a19a2b8f500aaf278f59867ae5f2f6.jpg.webp',t:'The Hunter (2011) · Daniel Nettheim,',d:'EXT. FOREST - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/b22647f2746e52215335842e1ae86b21.jpg.webp',t:'Cosmic Sin (2021) · Edward Drake',d:'EXT. FOREST - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/a3ce701ca9f64f193dea511d95457fa8.jpg.webp',t:'Chappie (2015) · Neill Blomkamp',d:'EXT. FOREST - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/5a6e38158f06a01fc09efb12367a280c.jpg.webp',t:'Tropical Malady (2004) · Apichatpong Weerasethakul',d:'EXT. FOREST - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/d2740d4a3b9c701c363ecf4d3c6e637b.jpg.webp',t:'The Matrix (1999) · Lana Wachowski, Lilly Wachowski',d:'EXT. FOREST - CONTINUOUS'},
+  {c:'act1',s:'assets/moodboard/4f27425b5662ee47d9bdfe97a84691a9.jpg.webp',t:'THX 1138 (1971) · George Lucas,',d:'EXT. FOREST - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/fba82a62d6190b9f95c26b5ecfb5ac84.jpg.webp',t:'Birth/Rebirth (2023) · Laura Moss',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/6ff587c06a9c65e6938e2c9dfe5071fc.jpg.webp',t:'Abandoned Dead (2015) · Mark W. Curran',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/f0763e186413ad010dc49e7c89b87019.jpg.webp',t:'The Death and Life of John F. Donovan (2018) · Xavier Dolan',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/a041c04452b252eb748e79a838e76b73.jpg.webp',t:'A Good Year (2006) · Ridley Scott',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/180f61107769ee8c9cf47377d3708731.jpg.webp',t:'The Apartment (1960) · Billy Wilder',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/d62764cffbb7553638812b91e0a87c86.jpg.webp',t:'Margin Call (2011) · J.C. Chandor',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/fb9bcb676244a5e0a176e84fbdb759ac.jpg.webp',t:'Unsane (2018) · Steven Soderbergh',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/f3aad5f6a89fe8e50bdb89a16edd6398.jpg.webp',t:'La presencia (2012) · Óscar Parra de Carrizosa',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/dba260889208ebbc14b2e8a264d4451f.jpg.webp',t:'The Report (2019) · Scott Z. Burns',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/68ba86bc6497b98c28d72a2afaab11fa.jpg.webp',t:'Schizopolis · Steven Soderbergh',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/0076b0eb3a868ff0d16685cc904a845c.jpg.webp',t:'My Own Private Idaho (1991) · Gus Van Sant',d:'INT. CORPORATE OFFICE - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/6e98ebb818d92e5888ce4825a7e380b6.jpg.webp',t:'The Dreamers (2003) · Bernardo Bertolucci',d:'EXT. FRONT OF TV SHOP - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/56e7835b1d9ab24288dc7697504a9ec5.jpg.webp',t:'The King Of Comedy (1982) · Martin Scorsese',d:'EXT. FRONT OF TV SHOP - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/c621005f0a304f0eba6984c356223579.jpg.webp',t:'Buzzard (2014) · Joel Potrykus',d:'EXT. FRONT OF TV SHOP - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/beb17773b91e4e1a968d53cb248e9d87.jpg.webp',t:'The Yards (2000) · James Gray',d:'EXT. FRONT OF TV SHOP - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/55808fbd35f0de6735a4c64cd5b5839d.jpg.webp',t:'I Can’t Sleep (1994) · Claire Denis',d:'EXT. FRONT OF TV SHOP - EVENING'},
+  {c:'act2-office',s:'assets/moodboard/69c18388aefb775b3b7594474245cfc6.jpg.webp',t:'Greenberg (2010) · Noah Baumbach',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/699f10ee308d4de2680de3836b9ef79d.jpg.webp',t:'The Reader (2008) · Stephen Daldry',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/3d5f2d70201e46dcc87704545a01fbe7.jpg.webp',t:'Nekromantik (1988) · Jörg Buttgereit',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/ad431bcca34b522f118cf88ae0f0a0f4.jpg.webp',t:'Boy Erased (2018) · Joel Edgerton',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/c3f769499980192957c3751c5c3643a8.jpg.webp',t:'Broadcast Signal Intrusion (2021) · Jacob Gentry',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/575142a1cb7101330302d732c7af78c1.jpg.webp',t:'Messiah of Evil (1973) · Willard Huyck, Gloria Katz',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/52607d97066b38d2affb3373bd7a80eb.jpg.webp',t:'The Last House on the Left (2009) · Dennis Iliadis',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/67386d8a602be31f2cf2d44c480b5ad6.jpg.webp',t:'Before I Wake (2016) · Mike Flanagan',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/63bdd03556d5e6467d6174ddf5da66bd.jpg.webp',t:'The Indian Runner (1991) · Sean Penn',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/49b2cdd1e6781e4e265eab503f3c4af5.jpg.webp',t:'Eighth Grade (2018) · Bo Burnham',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/681c4c9806d643c7010a15f95f788a5f.jpg.webp',t:'Echoes Of A Crime (2025) · Bruno Llanos, Bruno Valdez',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/33c913150774bbd2ac6a69a999d562c4.jpg.webp',t:'National Anthem (2023) · Luke Gilford',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/7f2667d0f27f5b66166ff1e0a113378e.jpg.webp',t:'Minari (2020) · Lee Isaac Chung',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/a7b80e52220e6d763260c03068609e71.jpg.webp',t:'Oddity (2024) · Damian Mc Carthy',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/4561dbec6ea57f763a3203922549bcdb.jpg.webp',t:'Being John Malkovich (1999) · Spike Jonze',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/e2d1d3bacceabed333ec81628de6d1ac.jpg.webp',t:'Godzilla (2014) · Gareth Edwards',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/4f52843bf78760b3b14cf5f4c76ae37f.jpg.webp',t:'Snowtown (2011) · Justin Kurzel',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/26992e5ea9e6ce56ba19b3e10c373f70.jpg.webp',t:'Pedro Páramo (2024) · Rodrigo Prieto',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/b780ef90348f415a350d8f90b5f236f1.jpg.webp',t:'American Carnage (2022) · Diego Hallivis',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/e951a93a268152d13e9f8289bd3970dc.jpg.webp',t:'Scoop (2024) · Philip Martin',d:'INT. AGASTYA&#39;S HOUSE - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/bb9cd268f9ec486fdc33a7fc4c13a1f5.jpg.webp',t:'A Distant Place (2020) · Park Kun-young',d:'INT. AGASTYA&#39;S HOUSE - MORNING'},
+  {c:'act2-office',s:'assets/moodboard/d2775fe1bee9fdda39f4f53e6c88c00e.jpg.webp',t:'Self/less (2015) · Tarsem Singh',d:'INT. AGASTYA&#39;S HOUSE - MORNING'},
+  {c:'act2-office',s:'assets/moodboard/9395c1b3f4f88edc35bec33846d98745.jpg.webp',t:'Divine Intervention (2026) · Hossam El Alali',d:'INT. AGASTYA&#39;S HOUSE - MORNING'},
+  {c:'act2-office',s:'assets/moodboard/4b2db7221a59602f6146559c88e64e92.jpg.webp',t:'Brain Damage (1988) · Frank Henenlotter',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/0aaf1082a1de2b0b459ec3b01ff8a65a.jpg.webp',t:'Basket Case (1982) · Frank Henenlotter',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/32603a7de23f746587a37d96b0e25d68.jpg.webp',t:'Kafka (1991) · Steven Soderbergh',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/c6cea5755b0feb61322aae2b5791d481.jpg.webp',t:'Nowhere Boy · Sam Taylor-Johnson,',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/ff04cb12b1dc76db526729b68dfb1394.jpg.webp',t:'Scream 4 (2011) · Wes Craven',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/1a13f615ce4f4f4bd7382a4e8ac3b451.jpg.webp',t:'Whiplash (2014) · Damien Chazelle',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-office',s:'assets/moodboard/c277d6dea9632beb3cea035bf4d93cbc.jpg.webp',t:'Spider-Man (2002) · Sam Raimi',d:'EXT. NEAR BUS STOP - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/7198970a6d69d4fc2e2707c652e128d1.jpg.webp',t:'Beyond the Universe (2022) · Diego Freitas',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/bdd314fde933634cc04000f19ccad8eb.jpg.webp',t:'Beyond the Universe (2022) · Diego Freitas',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/6c54417cc7548eb3eb13e0114c8e2b55.jpg.webp',t:'Re-Animator (1985) · Stuart Gordon',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/2bbc50c662c70b746fe1769c0f303fb7.jpg.webp',t:'The Cell (2000) · Tarsem Singh',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/8a57646df10b21362d1ece9f04a480d0.jpg.webp',t:'The Pod Generation (2023) · Sophie Barthes',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/b45099a0ec141d86ba3d612684e24edb.jpg.webp',t:'American Ninja 3: Blood Hunt (1989) · Cedric Sundstrom',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/7630eac92dcc49072f4cbb4015b5b86f.jpg.webp',t:'Bride of Reanimator (1989) · Brian Yuzna',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/6c0e8717708a1d37889f53ee6e89efbe.jpg.webp',t:'Godzilla vs. Biollante (1989) · Kazuki Ohmori',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/c4113eb5aa3ba033153b825e8c75dfb0.jpg.webp',t:'The Eraser (1977) · Shūji Terayama',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/cd2a72317f8c7e3061968ffd4f380842.jpg.webp',t:'Only Lovers Left Alive (2013) · Jim Jarmusch',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/89d5fc6eef08db61d24d4a2ae0cd9688.jpg.webp',t:'Sleeping Beauty (2011) · Julia Leigh',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/1bd41b0f347436ed3ceb6259e57e1bf9.jpg.webp',t:'Lucy (2014) · Luc Besson',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/eaa7b1b7bb2997110f68584ae09d8da6.jpg.webp',t:'Barking Dogs Never Bite (2000) · Bong Joon Ho',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/d88097a85d894216c81ab7321f21101f.jpg.webp',t:'Tombstone (1993) · George P. Cosmatos',d:'EXT. ADITYA&#39;S LAB - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/e625e6ce450c874c0b51653931bb7a94.jpg.webp',t:'The Report (2019) · Scott Z. Burns',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/aa0da559edc3bb8ce3a311dd5a0fadd1.jpg.webp',t:'IF (2024) · John Krasinski',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/7700ab90a774f9c5dcfa711d9c11b3d6.jpg.webp',t:'Woodshock (2017) · Laura Mulleavy, Kate Mulleavy',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/26235324e63542d9657ab01768df434f.jpg.webp',t:'Wildlike (2014) · Frank Hall Green',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/af4e7f2650bf4d155258343dec48a4e9.jpg.webp',t:'Talk To Her (2002) · Pedro Almodóvar',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/37c5a37cb37946d19ca72f1242316e29.jpg.webp',t:'Super Size Me (2004) · Morgan Spurlock',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/48782a8b191af52dfd938a16bf868db0.jpg.webp',t:'Beginners (2010) · Mike Mills',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/e83b06deed764d24c4502fda4d338908.jpg.webp',t:'Sidewalls (2011) · Gustavo Taretto',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/a9b76eaf90b978b569d1537301b9f223.jpg.webp',t:'Cooties (2014) · Jonathan Milott, Cary Murnion',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/cfa4cd7eabb4d9b2f0cb10e14e1bcbd0.jpg.webp',t:'Next Door (2005) · Pål Sletaune',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/abcfe861822bbd98bf645c0583aa660e.jpg.webp',t:'Three Colours: White (1994) · Krzysztof Kieslowski',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/4c0bac99e6f7587067bb4ebe1f0232e5.jpg.webp',t:'Purple Noon (Plein Soleil) (1960) · René Clément',d:'INT. ADITYA&#39;S LAB - INFORMATION DESK - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/c4a499a6d7b8c135e3c45be48cca422f.jpg.webp',t:'The Cell (2000) · Tarsem Singh',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/3104fc73a8ea4609cefca173e893c583.jpg.webp',t:'Cold Souls (2009) · Sophie Barthes',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/91eed1d7d9ff9893aaccf8f61f7af7cd.jpg.webp',t:'The Secret Life of Walter Mitty (2013) · Ben Stiller',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/2a66812b65053e4665ce81b0d2806b6a.jpg.webp',t:'Lean on Pete (2017) · Andrew Haigh',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/6c7d6bbda58e46de3af44c4a3cfc4313.jpg.webp',t:'Frida (2002) · Julie Taymor',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/9b30f7a1adb3f84e1bbdc3b6d21024c4.jpg.webp',t:'Evil Does Not Exist (2023) · Ryûsuke Hamaguchi',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/6ffe3d15cfd8b391049a7f03cd3f10d7.jpg.webp',t:'Sideways (2004) · Alexander Payne,',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/3de98a9962cdef7bd5233264cef8bf99.jpg.webp',t:'The Graduate (1967) · Mike Nichols',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/e9f79a01ceac43e18020aa7bd5e12077.jpg.webp',t:'Avengers: Age of Ultron (2015) · Joss Whedon',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/3bc09ff7bada55efbce40ba19622fe9f.jpg.webp',t:'Nymphomaniac Vol 2 (2013) · Lars Von Trier',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/5470940830ac25da5291df0af2f73f9d.jpg.webp',t:'Unsane (2018) · Steven Soderbergh',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/ace2b22178d1221f66798c6862f73bc3.jpg.webp',t:'The Good Nurse (2022) · Tobias Lindholm',d:'INT. ADITYA&#39;S LAB – WAITING ROOM – CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/cd6f5fb034b12ae995b01c932c85b1a3.jpg.webp',t:'4 months, 3 Weeks and 2 Days (2007) · Cristian Mungiu',d:'INT. ADITYA&#39;S LAB - CORRIDOR - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/5127eb3d6233fd34768221098ee8245a.jpg.webp',t:'Stereo (1969) · David Cronenberg',d:'INT. ADITYA&#39;S LAB - CORRIDOR - CONTINUOUS'},
+  {c:'act2-lab',s:'assets/moodboard/d9b7c83e4640761eee93300e7d99182c.jpg.webp',t:'Entre las sombras (2025) · Facundo Oviedo',d:'INT. ADITYA&#39;S LAB - CORRIDOR - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/3bed570f9fb4412f4b036679fe63970c.jpg.webp',t:'The Predator (2018) · Shane Black',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/8f00b3996f9c2c46eda8b3e1ace8639f.jpg.webp',t:'Mission: Impossible – Rogue Nation (2015) · Christopher McQuarrie',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/14a85c41d1b788c5570c365e271a0f02.jpg.webp',t:'Alien: Romulus (2024) · Fede Alvarez',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/98159db2ecaa9d9e0eb0e9ba85f42e0f.jpg.webp',t:'Alien: Resurrection (1997) · Jean-Pierre Jeunet',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/f67c25a5c7720116c15613f784f525f1.jpg.webp',t:'Ad Astra (2019) · James Gray',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/cca6d866b6bcd102a598ba20bd7dd2d7.jpg.webp',t:'Donnie Darko · Richard Kelly,',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/f739f50becc1e0f9397f16d90f2ae0bb.jpg.webp',t:'Animalia (2023) · Sofia Alaoui',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/a69787faa8ca725aa0b9d7ee7444b69f.jpg.webp',t:'Charlie and The Chocolate Factory (2005) · Tim Burton',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/dcf5a45647bc73cdf70e54a392b7c52e.jpg.webp',t:'Captain America: The First Avenger (2011) · Joe Johnston',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/472166367a0fcc1802d8a8f08f3cb879.jpg.webp',t:'RoboCop (1987) · Paul Verhoeven',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/d817e9e5af4d1c4e7d31d648c037a473.jpg.webp',t:'O Lucky Man! (1973) · Lindsay Anderson',d:'INT. ADITYA&#39;S LAB - EXPERIMENT AREA - CONTINUOUS'},
+  {c:'act3',s:'assets/moodboard/6f2005340dbe258779afc4f5f0015856.jpg.webp',t:'Life Is A Bed of Roses (1983) · Alain Resnais',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/04558bc5e3911726701dc7cc5af47803.jpg.webp',t:'Che Part 2 (Guerrilla) (2008) · Steven Soderbergh',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/f9a689893b7569b9ade561ee9bc9fdd2.jpg.webp',t:'Edge of Tomorrow (2014) · Doug Liman',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/223e85922c27045d7cf4ca1c83289fce.jpg.webp',t:'Lost River (2014) · Ryan Gosling',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/fad4085ade0c33fd45c9aa966f01f240.jpg.webp',t:'Close (2022) · Lukas Dhont',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/5d3212e1b0c789225c77e862ad81ca8a.jpg.webp',t:'Son of Saul (2015) · László Nemes',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/b59572e43c2f3754f88a51d2b7aa72e7.jpg.webp',t:'Tomboy (2011) · Céline Sciamma',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/1a6a28e573757f0b8132e57f048db6db.jpg.webp',t:'Undertow (2004) · David Gordon Green',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/adc6e5c8a43334c62085f8b953a7569c.jpg.webp',t:'Invaders From Mars (1986) · Tobe Hooper',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/d9b5b24f0dc3ad332838190cff01ade6.jpg.webp',t:'The Forge (2024) · Alex Kendrick',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/4e2d8e7218252b59337373c36a4f99ae.jpg.webp',t:'Spider-Man: Far From Home (2019) · Jon Watts',d:'EXT. FOREST - DAY'},
+  {c:'act3',s:'assets/moodboard/d96679cb8d347832f82bb3015765e471.jpg.webp',t:'Demon Seed (1977) · Donald Cammell',d:'EXT. FOREST - DAY'}
+];
+
+const CONCEPTS = {
+  'Trench': [{ t:'Battlefield Concept', r:'BattleField_Concept_Art.png' }, { t:'Unit-07 Final', r:'Unit_07_Concept_Final.png' }],
+  'Forest': [{ t:'Forest Concept', r:'Forest_Concept_Art.png' }, { t:'Unit-07 Styled', r:'Unit_07_Styled.png' }],
+  'Agastya House': [{ t:'Agastya Face', r:'Agastya_Face_Front.png' }, { t:'Agastya Body', r:'Agastya_Body_Front.png' }],
+  'Aditya Office': [{ t:'Aditya Face', r:'Aditya_Face_Front.png' }, { t:'Aditya Body', r:'Aditya_Body_Front.png' }],
+  'Control Room': [{ t:'Aditya Face', r:'Aditya_Face_Front.png' }, { t:'Unit-07 Turnaround', r:'Unit_07_Character_Design.png' }],
+  'Agastya Office': [{ t:'Office Concept Render', r:'Office_Aces_Render.png' }, { t:'Agastya Face', r:'Agastya_Face_Front.png' }],
+  'The Lab': [{ t:'Lab Corridor Concept', r:'Corridor_Concept_Art.png' }, { t:'Receptionist', r:'Receptionist_Face_Front.png' }],
+  'City Street': [{ t:'Agastya Body', r:'Agastya_Body_Front.png' }, { t:'Aditya Face', r:'Aditya_Face_Front.png' }]
+};
+
+const SHOTS = [
+  ["1A","0:00","ACT1","Trench","Battlefield ground & fallen chassis","Slow Dolly Out • 24mm","Opens on pulverized mud & scattered debris.","GScatter crater rubble + noise-driven Principled Volume ground fog.","1A-4A AMB: Distant heavy artillery, muddy EQ, wind howling."],
+  ["1B","0:02","ACT1","Trench","Heavy boot steps past body","Low Angle • 60° Shutter","Unit-07 boot marches past fallen body.","Dynamic Paint (Displace) on mud plane for wet footprints.","Heavy metallic footsteps with sub-bass layer."],
+  ["1C","0:04","ACT1","Trench","Unit-07 leaves frame","Shake In • Handheld","Camera shakes as Unit-07 charges ahead.","Camera Shakify Heavy Run preset.","Hydraulic servo whine + mud squelch."],
+  ["2A","0:06","ACT1","Trench","Hand grips Kinetic Combat Rifle","Close-Up Tracking","Fingers tighten on rifle trigger.","AO + Pointiness micro-scratches & oil leaks.","Metallic grip clack + servo tension."],
+  ["3A","0:08","ACT1","Trench","Unit-07 advances & scans","Tracking • 24mm","Head-monitor turns across smoky horizon.","Parent camera to damped-track chest empty.","5A-7A UI/SFX: Telemetry clicks, heavy head servo."],
+  ["4A","0:10","ACT1","Trench","Unit-07 enters from smoke","Shake In","Emerges through thick ash plume.","EmberGen looping smoke VDB + cool rim light.","Wind howling + distant explosions."],
+  ["5A","0:12","ACT1","Trench","Advancing squad in trenches","Handheld Wide","Unit-07 & Unit-10 moving toward enemy.","Procedural Crowds distant units in mist.","Heavy footsteps crushing soil."],
+  ["6A","0:14","ACT1","Trench","Unit-07 POV with Tactical UI","POV • HUD Overlay","First-person tactical telemetry view.","Compositor HUD overlay + scanlines + chromatic ab.","Telemetry boot-up chimes + muffled war."],
+  ["7A","0:16","ACT1","Trench","'Give me cover, Unit-10!'","Handheld","Unit-07 calls out to Unit-10.","Keyframe overshoot on head hydraulics.","7A-10B DIA: Heavy radio static, bit-crushed filter."],
+  ["8A","0:18","ACT1","Trench","Unit-10: 'Okay!'","Handheld","Unit-10 acknowledges and moves to cover.","Distinct battle-damage decals & '10' stencil.","Bit-crushed radio response."],
+  ["9A","0:20","ACT1","Trench","Firing across no-man's-land","OTS Tracking","Suppressive fire across craters.","EmberGen 2-frame muzzle VDB + 5000W Point Light.","Punchy rifle shots + shell casings."],
+  ["10A","0:22","ACT1","Trench","Unit-10 in trench","Still","Holds position behind mud ridge.","60° narrow shutter in Photographer 5.","Distant gunfire."],
+  ["10B","0:24","ACT1","Trench","Dashing out of frame","Shake In","Unit-10 sprints to next cover.","Camera Shakify impact preset.","Sub-bass footsteps."],
+  ["11A","0:26","ACT1","Trench","Advancing past cover","Handheld","Moving past sandbags & shattered concrete.","Fab/Megascans scanned sandbags.","Bullet whizzes."],
+  ["11B","0:28","ACT1","Trench","Bullets hitting metal & dirt","Handheld","Sparks & mud kick up around Unit-07.","KHAOS / Geo-Nodes sparks + impact puffs.","Panned bullet pings/thuds on metal plating."],
+  ["12A","0:30","ACT1","Trench","Pinned under heavy fire","Heavy Handheld","Unit-07 takes cover behind ridge.","Layer Camera Shakify Gunfire + Handheld.","Intense ricochets."],
+  ["12B","0:32","ACT1","Trench","Unit-07 ducks & peeks","Handheld","Quick duck as rounds shred mud.","60° shutter crispness.","Debris scatter."],
+  ["13A","0:34","ACT1","Trench","POV Showing Combat Stats","POV • HUD","HUD displays ranks & threat telemetry.","Animate UV offset for digital glitch.","UI telemetry clicks."],
+  ["14A","0:36","ACT1","Control Room","Cam-Rec to Control Room","Match Cut Pull Out","Pulls out from Unit-07 feed onto monitor (#1 Unit-07, #2 Unit-10).","Render 13A first, map as Emission Image Texture on screen, pull camera back!","War static transitions to quiet room hum."],
+  ["14B","0:38","ACT1","Aditya Office","Aditya in leather armchair","Continuous Pull Out","Reveals Aditya watching war live from behind.","Warm 3200K lamp vs cool blue monitor bounce.","Faint TV broadcast."],
+  ["15A","0:40","ACT1","Aditya Office","Aditya tapping fingers","Still Close-Up • f/1.8","Calmly taps fingers on mahogany desk.","MetaHuman hand SSS + shallow DOF.","Rhythmic finger tapping."],
+  ["16A","0:42","ACT1","Aditya Office","Coffee mug & landline phone","Still","Steaming mug beside vintage phone.","Low-density steam volume plane.","Quiet room hum."],
+  ["17A","0:44","ACT1","Aditya Office","Aditya picks up landline","Still","Coldly gives war directives over phone.","Clean RGB mocap hand grip onto receiver.","Phone pickup click + muted voice."],
+  ["18A","0:46","ACT1","Trench","Enemy human soldiers in trench","Handheld","Two insurgents pinned behind mud ridge.","Marvelous Designer tactical jackets (.abc).","Heavy breathing + gunfire."],
+  ["19A","0:48","ACT1","Trench","Insurgent aiming rifle","OTS Tracking","Soldier firing across mud.","EmberGen muzzle flash + orange bounce.","Rifle crack."],
+  ["20A","0:50","ACT1","Trench","Insurgent shouting","Still / Handheld","Desperate close-up in smoke.","UE facial mocap + sweat specular map.","Muffled shouts."],
+  ["21A","0:52","ACT1","Trench","Unit-07 returning fire","Handheld","Unit-07 fires from cover.","Muzzle flash VDB.","Bullet impacts."],
+  ["21B","0:54","ACT1","Trench","Unit-07 behind cover","Handheld","Checks line of sight.","Metallic reload Foley sync.","Servo + mag click."],
+  ["22A","0:56","ACT1","Trench","Unit-07 advancing","Tracking / Handheld","Pushing through ash.","Volumetric ash drift.","Heavy footsteps."],
+  ["22B","0:58","ACT1","Trench","Closing distance","Wide Trench","Androids advancing on trench.","Procedural Crowds background units.","Distant artillery."],
+  ["22C","1:00","ACT1","Trench","Unit-10 & Unit-07 split","Wide","Both units flanking.","60° shutter crispness.","Radio static."],
+  ["23A","1:02","ACT1","Trench","'Ammo khatam, Ab kuch nahi ho sakta!'","Handheld","Insurgent checks empty mag.","UE facial mocap panic.","23A-27B DIA: Panicked Hindi dialogue."],
+  ["23B","1:04","ACT1","Trench","Insurgent panics ('AHHH!')","Handheld","Partner screams as androids close in.","Sweat & grime roughness map.","Scream + approaching servos."],
+  ["23C","1:06","ACT1","Trench","Insurgent grits teeth","Close-Up","Resolves to use last resort.","Tight 50mm close-up.","Tense breath."],
+  ["24A","1:08","ACT1","Trench","Grabs Rebel RPG Launcher","Tracking","Drops rifle, shoulders RPG.","NAR_PRP_RPG worn olive-drab shader.","Heavy weapon clatter."],
+  ["25A","1:10","ACT1","Trench","Locks aim on Unit-10","OTS","Finger tightens on trigger.","Photographer 5 rack focus sights → Unit-10.","Trigger tension click."],
+  ["26A","1:12","ACT1","Trench","RPG tears through smoke","Rocket Perspective","Camera rides behind rocket.","EmberGen exhaust trail VDB + Camera Shakify.","Doppler missile whoosh + roar."],
+  ["27A","1:14","ACT1","Trench","Rocket approaches Unit-10","Shake In","Split-second before impact.","Motion blur streak.","Rising whoosh."],
+  ["27B","1:16","ACT1","Trench","MASSIVE RPG EXPLOSION","Heavy Shake","Unit-10 annihilated in fireball.","EmberGen explosion VDB + RBDLab MetalSoft + 50,000W Point Light pulse.","28A-31A: Sudden sub-bass drop, then muffle all sound!"],
+  ["28A","1:18","ACT1","Trench","Shockwave & EMP electric arcs","Camera Shake","Unit-07 blasted; electricity arcs on chest.","Geo-Nodes lightning arcs + radial blur.","EMP crackle + muffled ringing."],
+  ["29A","1:20","ACT1","Trench","Unit-07 thrown through air","Tracking","Flies backward from shockwave.","Super Easy Ragdoll + Force Field baked to keyframes.","Muffled wind rush."],
+  ["30A","1:22","ACT1","Trench","Slams into interactive mud","Shake Out / Tracking","Crashes into wet soil.","Dynamic Paint mud splash + KHAOS dirt.","Heavy wet thud."],
+  ["31A","1:24","ACT1","Trench","Shattered Unit-07 in mud","Rotational Pull Out","Camera spins & pulls out over broken frame.","Keyframe camera Z roll.","32A-36A: Pitching-down synth drone."],
+  ["32A","1:26","ACT1","Trench","Blurred human memories","Memory Flashes","Rapid flashes of quiet room & parents.","VSE/Nuke 3-frame flashes + light leaks.","Ethereal reverb laughter & voices."],
+  ["33A","1:28","ACT1","Trench","Hand twitches in mud","Still","Unit-07 regains consciousness.","Subtle finger servo jitter.","Weak servo click."],
+  ["34A","1:30","ACT1","Trench","Hand grips wet soil","Still","Fingers dig into mud.","Dynamic Paint wetmap.","37A-40A FOL: Wet mud friction."],
+  ["35A","1:32","ACT1","Trench","Crawling through mud","Tracking","Drags broken chassis toward trees.","Dynamic Paint continuous drag trail.","Heavy dragging mud."],
+  ["36A","1:34","ACT1","Trench","POV: 'Uploading data 30%'","POV • Cracked Visor","Broken HUD as he crawls.","Alpha-mapped cracked glass in front of lens.","Clean UI sine beeps vs filthy mud."],
+  ["37A","1:36","ACT1","Forest","Crawling into the woods","Tracking","Exits warzone smoke into tree line.","Transition sky from slate-grey to forest green.","Fading war ambience."],
+  ["38A","1:38","ACT1","Forest","Reaches forest boulder","Pull Out","Reaches large granite rock.","GScatter/Botaniq ferns & grass.","Quiet wind."],
+  ["39A","1:40","ACT1","Forest","Slumps against boulder","Still","Sits exhausted against rock.","Natural slumped pose.","Servo power-down."],
+  ["40A","1:42","ACT1","Forest","POV: 'Uploading Data / Failed 98%'","POV Shutdown","System shuts down completely.","Vignette closes to black.","Final power-down whine."],
+  ["41A","1:44","ACT1","Forest","Powered-down Unit-07","Still","Silent machine against rock.","Turn off visor emission.","Silence."],
+  ["41B","1:46","ACT1","Forest","Fade to Black","Black Screen","End of Act I.","VSE/Nuke cut.","Silence before Jump Cut."],
+  ["42A","1:48","ACT2","Agastya Office","Sticky notes & deadlines","Still • 4000K","Jump cut to Agastya's cubicle pinboard.","Principled BSDF Thin Wall paper translucency.","41A-46A AMB: HVAC drone, rhythmic keyboards."],
+  ["43A","1:50","ACT2","Agastya Office","Hand flicking pen (Up)","Still Close-Up","Tired hand flicking pen against desk.","MetaHuman hand + Cycles modifier loop.","43A FOL: Annoyingly loud sharp pen click."],
+  ["43B","1:52","ACT2","Agastya Office","Hand flicking pen (Down)","Still Close-Up","Continuous anxious loop.","Motion blur on pen tip.","Pen flick."],
+  ["44A","1:54","ACT2","Agastya Office","Agastya stares at monitor","Still OTS","Back of Agastya's head at desk.","Marvelous Designer rumpled office shirt (.abc) + cyan monitor glow.","Keyboard clatter, no voices."],
+  ["45A","1:56","ACT2","Agastya Office","Depressed Agastya","Still Close-Up","Hand on forehead, crushed by debt & grief.","UE facial mocap + dark eye-bag roughness.","Muffled distant phones."],
+  ["46A","1:58","ACT2","Agastya Office","THE ENDLESS CUBICLE","Still 1-Pt Symmetry","Hundreds of silent clerks in infinite rows.","Geo-Nodes 15x20 cubicle grid + Procedural Crowds random frame offset.","Suffocating rhythmic keyboard wall."],
+  ["47A","2:00","ACT2","Agastya Office","Breaking News: 'Aditya the GOAT'","TV Frame","Aditya's national speech on TV.","Pre-rendered Aditya speech mapped to TV Emission.","47A-50A: Broadcast EQ'd speech."],
+  ["47B","2:02","ACT2","City Street","Real footage on TV","Pull Out","Pulling back from broadcast.","Scanline shader on TV glass.","News ticker sounds."],
+  ["47C","2:04","ACT2","City Street","TV shop window to street","Pull Out","Reveals wall of TVs in foggy evening.","Glass reflection + fog volume cube.","Overlapping TV sets."],
+  ["47D","2:06","ACT2","City Street","Agastya walks past TV shop","Handheld Transition","Lost in thought walking home.","Marvelous Designer coat/shirt sim + Camera Shakify walk.","Foggy street drone."],
+  ["48A","2:08","ACT2","City Street","Walking in evening fog","Handheld","Isolated on foggy footpath.","Volume Scatter Density 0.02, Anisotropy 0.6.","Footsteps on pavement."],
+  ["49A","2:10","ACT2","City Street","Car passes on wet road","Handheld","Headlights cut through fog.","Wet asphalt roughness 0.08 puddle mask.","Car tire hiss on wet road."],
+  ["49B","2:12","ACT2","City Street","Another TV broadcast","OTS Handheld","Aditya's image everywhere.","Shallow DOF.","Distant broadcast."],
+  ["50A","2:14","ACT2","City Street","Flickering street lamp","Still","Lamp flickers in fog.","Keyframe light power Noise modifier.","Electrical buzz."],
+  ["51A","2:16","ACT2","City Street","Approaching bus stop","Handheld","Agastya walks toward shelter.","Warm/cool sodium vapor light.","Footsteps slow."],
+  ["52A","2:18","ACT2","City Street","Trial Recruitment Poster!","Dolly In","Gokhale Bio-Tech poster on concrete.","Blend poster edges with concrete bump + grunge alpha.","Subtle tension tone."],
+  ["53A","2:20","ACT2","City Street","Agastya's reaction","Close-Up","Wide-eyed, considering the offer.","UE facial mocap + bulb catchlight.","Silence."],
+  ["54A","2:22","ACT2","City Street","Staring at poster","Still Wide","Hesitates at bus stop.","2.39:1 isolation framing.","Wind."],
+  ["54B","2:24","ACT2","City Street","Ignores poster, walks home","Still","Decides against it for now.","Locked camera.","Footsteps fade."],
+  ["55A","2:26","ACT2","Agastya House","Apartment door opens","Still","Enters dark modest room.","Warm dingy tungsten bulb.","55A-58A FOL: Heavy door unlock & creak."],
+  ["55B","2:28","ACT2","Agastya House","Closes door behind him","Still","Heavy slam echoes loneliness.","Dust motes in doorway.","Resonant door slam."],
+  ["56A","2:30","ACT2","Agastya House","Stomach growls from hunger","Still","Clutches empty stomach.","Marvelous Designer shirt fold tension.","59A-62A: Visceral organic stomach growl."],
+  ["57A","2:32","ACT2","Agastya House","Exhausted face","Still","Stares blankly in dim room.","Low-key tungsten rim.","Room silence."],
+  ["58A","2:34","ACT2","Agastya House","Drops bag on chair","Still","Sets worn office bag down.","RGB mocap drop + bag sag.","Bag thud."],
+  ["59A","2:36","ACT2","Agastya House","Turns on radio","Still","Clicks old radio.","Emission dial glow.","Radio click, tuning static, faint song."],
+  ["60A","2:38","ACT2","Agastya House","Messy room, in bed","Time-Lapse Overhead","Goes to sleep with regrets.","Marvelous Designer blanket/sheets (.abc).","Bed sheets rustling."],
+  ["60B","2:40","ACT2","Agastya House","Changing sleep positions","Time-Lapse","Tossing and turning.","Render 12fps or 4x speed with 180° blur.","Aggressive sheet rustling."],
+  ["61A","2:42","ACT2","Agastya House","Restless hunger","Time-Lapse","Clutching stomach in bed.","Cool moonlight through window.","Stomach growl."],
+  ["62A","2:44","ACT2","Agastya House","Unable to sleep","Close-Up","Eyes snap open.","Sweat sheen on forehead.","Radio static."],
+  ["63A","2:46","ACT2","Agastya House","Flashes of the poster","Memory Flash","Thinks about medical trial.","Compositor overlay flash.","63A-75A MUS: Tension rising drone."],
+  ["64A","2:48","ACT2","Agastya House","Decides to go! (Parents' Photo)","Close-Up","Garlanded parents' photo behind him.","Thin Wall shader on dried marigold garland.","Drone builds."],
+  ["65A","2:50","ACT2","Agastya House","Morning — packs belongings","Still","Packs bag at dawn.","Cool 5500K morning window light.","Zipper & packing."],
+  ["66A","2:52","ACT2","Agastya House","Leaves room","Wide","Checks photo one last time, exits.","Silhouette against hallway.","Door close."],
+  ["67A","2:54","ACT2","City Street","Back at bus stop","Still","Rushes to the poster.","Shallow DOF.","Fast footsteps on pavement."],
+  ["68A","2:56","ACT2","City Street","Grabs/checks poster","Medium","Finds the address.","Paper bend via MD / Shape Key.","Paper crinkle."],
+  ["69A","2:58","ACT2","City Street","Urgent realization","Close-Up","Eyes lock onto lab address.","Crisp eye catchlight.","Drone peaks."],
+  ["70A","3:00","ACT2","City Street","Poster address close-up","Macro Insert","Gokhale Bio-Tech address.","High-res 4K poster texture.","Music hit."],
+  ["71A","3:02","ACT2","The Lab","Aditya's Lab (Half-Constructed)","Wide Exterior","Imposing structure with Aditya statue.","BagaPie scaffolding & concrete panels.","Distant wind."],
+  ["72A","3:04","ACT2","The Lab","Enters lab lobby","Tracking","Steps into spotless 6500K interior.","Glossy floor reflections (Roughness 0.1).","87A-93A: Sterile hallway hum."],
+  ["73A","3:06","ACT2","The Lab","Looks up in nervous hope","Low Angle","Overwhelmed by scale.","24mm wide tilt.","Echoing footsteps."],
+  ["74A","3:08","ACT2","The Lab","'Aditya's Lab' facade","Symmetrical Tilt Up","Clean corporate power.","Straight-line architectural symmetry.","Low-end power hum."],
+  ["75A","3:10","ACT2","The Lab","Approaches Reception","Tracking","Walks toward information desk.","Cyan LED Emission + Nuke Glow.","Linoleum footsteps."],
+  ["76A","3:12","ACT2","The Lab","Receptionist: 'How can I help you?'","Medium","Practiced disarming smile.","Marvelous Designer crisp uniform (.abc).","76A-86A DIA: Overly sweet, artificial voice."],
+  ["77A","3:14","ACT2","The Lab","Agastya holds out poster","Insert","Shows recruitment flyer.","Subtle hand tremor in mocap.","Paper rustle."],
+  ["77B","3:16","ACT2","The Lab","Receptionist takes poster","Insert","Smoothly accepts it.","Clean finger contact.","Paper slide."],
+  ["78A","3:18","ACT2","The Lab","Security cam perspective","High-Angle Camera","Cold surveillance angle at desk.","Wide-angle barrel distortion.","Faint hum."],
+  ["79A","3:20","ACT2","The Lab","Consent forms on desk","Top-Down","Thick legal stack.","Printed legal text texture.","Paper slide."],
+  ["80A","3:22","ACT2","The Lab","She explains procedure","OTS","Reassures him smoothly.","Antiseptic high-key lighting.","Polite chatter."],
+  ["81A","3:24","ACT2","The Lab","Receptionist's smile","Close-Up","Calm efficiency.","UE facial mocap subtle cheek raise.","Warm artificial tone."],
+  ["82A","3:26","ACT2","The Lab","Agastya confused ('?')","Close-Up","Doesn't understand legal terms.","Furrowed MetaHuman brow.","Uneasy silence."],
+  ["83A","3:28","ACT2","The Lab","'Sign here, Sir!'","Insert","Points to signature line.","Curve + Build modifier for real ink under pen tip!","Pen scratch."],
+  ["84A","3:30","ACT2","The Lab","Agastya hesitates","Close-Up","Sweat bead, nervous.","Glossy sweat spot.","Heartbeat faint."],
+  ["85A","3:32","ACT2","The Lab","Agastya signs waiver","Insert","Seals his fate.","Animated ink trail.","Pen scratching paper."],
+  ["86A","3:34","ACT2","The Lab","'Thank you for sign up!'","Medium","Bow/smile.","Clinical lobby glow.","Bright chime."],
+  ["87A","3:36","ACT2","The Lab","Waiting Area","Wide","Other impoverished volunteers waiting.","Population / MetaHumans + MD clothes.","Dead silent waiting room."],
+  ["87B","3:38","ACT2","The Lab","'Sir!!... Please come with me'","Medium","Receptionist calls him.","Shallow DOF.","Door latch."],
+  ["88A","3:40","ACT2","The Lab","'Follow me...'","Tracking","Leads him into secured wing.","Smooth Steadicam tracking.","Echoing heels & shoes."],
+  ["89A","3:42","ACT2","The Lab","Glimpse of Raka's room","Defocused Rack","Defocused 'RAKA' nameplate on door.","Photographer 5 f/1.4 shallow DOF rack.","Low-end building hum."],
+  ["90A","3:44","ACT2","The Lab","'We have great facilities here!'","Wide Corridor","Passing heavy vault doors.","1-point perspective symmetry.","Muffled machinery."],
+  ["91A","3:46","ACT2","The Lab","Cylindrical containment pods","Tracking","Passing glowing tanks in corridor.","Principled Glass + Volume Scatter.","Subtle liquid/power hum."],
+  ["92A","3:48","ACT2","The Lab","Door: 'Project Avatar'","Medium","'He is waiting for U!' / 'He who?'","Metallic engraved nameplate.","Pneumatic door hiss."],
+  ["92B","3:50","ACT2","The Lab","Alone at Project Avatar door","Still","Agastya hesitates at threshold.","Cold cyan rim light.","Hum intensifies."],
+  ["93A","3:52","ACT2","The Lab","Hand turns door handle","Insert","Metallic handle turns.","Brushed steel shader.","Mechanical latch click."],
+  ["94A","3:54","ACT2","The Lab","Door opens to Experiment Area","OTS","Blindingly bright 6500K room.","Nuke/Comp iris flare on bright white.","94A-107A: Bright sterile room tone."],
+  ["95A","3:56","ACT2","The Lab","Experiment Hall","Wide Symmetrical","Researchers, beds, surgical rigs.","6500K arctic spotlights + specular steel.","Equipment hum."],
+  ["96A","3:58","ACT2","The Lab","Aditya: 'Ohh Hello! Welcome!'","Medium","Aditya greets Agastya warmly.","High-contrast rim light on suit.","Aditya voice with God-complex reverb."],
+  ["97A","4:00","ACT2","The Lab","Agastya: 'Tumhi trr...'","Close-Up","Shocked to see the famous tycoon.","UE facial mocap wide eyes.","Breathless whisper."],
+  ["98A","4:02","ACT2","The Lab","'Welcome to the experiment'","Medium","Charismatic sociopath charm.","Marvelous Designer charcoal suit (.abc).","Warm reverb."],
+  ["99A","4:04","ACT2","The Lab","Walking among volunteers","Wide","Participants on examination beds.","MD simple gowns/clothes.","Footsteps."],
+  ["100A","4:06","ACT2","The Lab","'We are about to change the world!'","Medium","Holographic brain diagram on screen.","Translucent Emission hologram shader.","Inspiring speech reverb."],
+  ["101A","4:08","ACT2","The Lab","'You all are heroes!'","Wide","Manipulating the desperate.","Symmetrical framing.","Speech."],
+  ["102A","4:10","ACT2","The Lab","'Please take your beds'","Wide","Volunteers lie down.","MD cloth compression on mattresses.","Bed creaks."],
+  ["103A","4:12","ACT2","The Lab","Serving 'NIRA' compound","Medium","Attendants hand out amber glasses.","Thick glass + amber Volume Absorption + faint vapor.","Glass clinking, thick liquid pouring."],
+  ["104A","4:14","ACT2","The Lab","Worker bumps glass ('OOPS!')","Close-Up","Half the NIRA spills.","30-frame Mantaflow splash sim.","Accidental glass bump + splash."],
+  ["105A","4:16","ACT2","The Lab","NIRA splashes on sterile floor","Insert","Sticky amber puddle on white tile.","Glossy fluid mesh on linoleum.","Wet splat."],
+  ["106A","4:18","ACT2","The Lab","Agastya takes half-full glass","Insert","Hesitates, accepts glass.","Refraction through half-empty glass.","Glass rattle."],
+  ["107A","4:20","ACT2","The Lab","Others drink & collapse limp","Wide","Volunteers drop instantly onto beds.","Super Easy Ragdoll on background volunteers.","Muffled thuds of bodies."],
+  ["108A","4:22","ACT2","The Lab","Sniffs & suspects ('Suss...!?')","Close-Up","Smells pungent odor after small sip.","UE facial mocap nostril/lip recoil.","108A FOL: Subtle sniff + uneasy bass rumble."],
+  ["109A","4:24","ACT2","The Lab","Walls bend, 2.5D nightmare","2.5D Delirium Warp","Reality stretches and flattens.","Global Lattice modifier + 35→14mm Dolly Zoom + Nuke Dispersion/Posterize.","109A-115B: Kill room tone! Heartbeat + tinnitus ring."],
+  ["110A","4:26","ACT2","The Lab","Agastya collapses onto bed","Medium","Strength leaves him instantly.","Ragdoll collapse onto mattress.","Heartbeat + ringing."],
+  ["111A","4:28","ACT2","The Lab","Surgical Montage Begins","Montage Beat","Strobe of 6500K surgical lights.","Rapid 4-frame cuts.","Montage SFX: Industrial whirrs & buzzsaws."],
+  ["112A","4:30","ACT2","The Lab","Lasers & surgical incision","Macro","Robotic calipers & laser open skull.","Emission laser + KHAOS micro-sparks.","Wet flesh slicing + electrical sparks."],
+  ["113A","4:32","ACT2","The Lab","Living brain extracted","Close-Up","Mechanical calipers lift brain.","Brain SSS (0.45) + Wet Coat (1.0, Roughness 0.04).","Hyper-detailed mechanical whirr."],
+  ["114A","4:34","ACT2","The Lab","Neural cables fuse to brain","Close-Up","Brain bolted into Unit-07 neuro-chamber.","Curve + Bevel cables with animated UV Emission pulse.","Heavy mechanical lock-ins."],
+  ["115A","4:36","ACT2","The Lab","Pod opens: Unit-07 inside","Pan Left","Newly assembled Unit-07 stands.","Pneumatic steam VDB.","Pneumatic hiss of containment chamber."],
+  ["115B","4:38","ACT2","The Lab","Agastya's lifeless human body","Pan Right","Motionless on operating bed beside pod.","Pale desaturated skin SSS.","Flatline / silence."],
+  ["116A","4:40","ACT3","Forest","Match cut to Rusted Unit-07","Match Cut Still • 3200K","Years later: rusted, moss & ivy covered.","Baga Ivy + Normal-Z procedural moss shader.","116A-116B AMB: Peaceful forest, birds chirping."],
+  ["116B","4:42","ACT3","Forest","Overgrown forest clearing","Slow Pull Out","Banyan trees & golden morning sunbeams.","Botaniq + Geo-Scatter + Principled Volume god rays.","Gentle wind."],
+  ["116C","4:44","ACT3","Forest","Football rolls & hits Unit-07","Wide","Worn ball nudges rusted foot.","Rigid body ball + Geo-Nodes grass bending.","116C-116D FOL: Ball on grass, hollow rusted thud."],
+  ["116D","4:46","ACT3","Forest","Young boy runs in","Wide","Picks up ball curiously.","MetaHuman child + Marvelous Designer cloth (.abc).","Child's footsteps."],
+  ["116E","4:48","ACT3","Forest","Boy kicks/throws ball at head","Medium","Hard impact trips power relay.","Tiny spark flicker inside visor on impact.","Second harder hollow metallic thud."],
+  ["117A","4:50","ACT3","Forest","Visor flickers: 'Error...'","Close-Up Visor","Weak indicator light blinks.","Dust & scratch roughness map on visor glass.","116E-117B: Faint capacitor whine + Mother & Son (O.S.)."],
+  ["117B","4:52","ACT3","Forest","'Rebooting' & CRIMSON FLARE","Macro Visor → Black","Optical sensor blazes crimson red → Cut to Black.","Animate Crimson Emission 0→50 + Nuke Halation/Glow.","Sharp boot-up whine → mechanical click → Black."]
+];
+
+const SHOT_STEPS = ["Mocap/Anim", "MD/FX", "Cam/Light", "EXR Render", "Nuke Comp", "Edit/Grade"];
+
+const ASSETS_LIST = [
+  { id:"ast_u07", name:"Unit-07 (Combat Chassis)", sub:"Gokhale Mark-IV • Body Mocap Only", steps:["Model","Texture","Shade","LookDev","Body Rig","Ready"] },
+  { id:"ast_u07r", name:"Unit-07 (Rusted Epilogue)", sub:"Pitted rust, moss & Baga Ivy", steps:["Rust Shade","Moss/Ivy","Visor Crack","LookDev","Ready"] },
+  { id:"ast_u10", name:"Unit-10 (Combat Squad)", sub:"Distinct decals + RBDLab fracture", steps:["Variant","Decals","RBD Prep","LookDev","Ready"] },
+  { id:"ast_rifle", name:"NAR_PRP_RIFLE", sub:"Kinetic Combat Rifle", steps:["Model","Texture","Shade","LookDev","Ready"] },
+  { id:"ast_rpg", name:"NAR_PRP_RPG", sub:"Rebel Rocket Launcher", steps:["Model","Texture","Shade","LookDev","Ready"] },
+  { id:"ast_frame", name:"NAR_PRP_FAMILYFRAME", sub:"Garlanded Parents' Photo (Thin Wall)", steps:["Model","Texture","Shade","LookDev","Ready"] },
+  { id:"ast_poster", name:"NAR_PRP_POSTER", sub:"Gokhale Bio-Tech Trial Flyer", steps:["2D Art","Grunge/Bump","Shade","LookDev","Ready"] },
+  { id:"ast_nira", name:"NAR_PRP_NIRAGLASS", sub:"Amber NIRA Glass + Liquid", steps:["Model","Fluid Sim","Volume Shade","LookDev","Ready"] },
+  { id:"ast_ball", name:"NAR_PRP_FOOTBALL", sub:"Child's Worn Football", steps:["Model","Scuff Tex","Rigid Body","LookDev","Ready"] }
+];
+
+const ENVS_LIST = [
+  { id:"env_trench", name:"1. Trench", sub:"Warzone craters, mud, barbed wire" },
+  { id:"env_forest", name:"2. Forest", sub:"Act I tree line & Act III banyans/boulder" },
+  { id:"env_house", name:"3. Agastya's House", sub:"Modest room, parents' photo, radio, bed" },
+  { id:"env_aditya", name:"4. Aditya's Office", sub:"Penthouse chair, mahogany desk, landline" },
+  { id:"env_ctrl", name:"5. Battlefield Control Room", sub:"Monitors, Ranks (#1 Unit-07, #2 Unit-10)" },
+  { id:"env_office", name:"6. Agastya's Office", sub:"Endless Pune 15x20 cubicle grid (4000K)" },
+  { id:"env_lab", name:"7. The Lab", sub:"Exterior, Reception, Waiting, Corridor, Surgical Hall" },
+  { id:"env_street", name:"8. City Street", sub:"TV shop window, fog, wet road, bus stop" }
+];
+const ENV_STEPS = ["Blockout", "Scatter/Geo", "Texture/Shade", "Base Light", "Master Scene"];
+
+const CAST_LIST = [
+  { id:"mh_agastya", name:"Agastya (MetaHuman)", sub:"Alpha Human Studio + Marvelous Designer (.abc)", steps:["Import","MD Cloth","LookDev","Mocap Ready"] },
+  { id:"mh_aditya", name:"Aditya Gokhale (MetaHuman)", sub:"Alpha Human Studio + MD Tailored Charcoal Suit", steps:["Import","MD Suit","LookDev","Mocap Ready"] },
+  { id:"mh_cast", name:"Supporting Cast & Crowds", sub:"Receptionist, Soldiers, Boy, Volunteers + MD", steps:["Import","MD Cloth","Crowds","Ready"] },
+  { id:"mc_body", name:"RGB Body Mocap (Ashish & Aayush)", sub:"Humans + Unit-07 Body-Only", steps:["Act I","Act II","Act III","Cleaned"] },
+  { id:"mc_face", name:"UE Markerless Facial Mocap", sub:"MetaHuman Face Rig in Blender", steps:["Act I/II","Retarget","Polish","Ready"] },
+  { id:"post_pipe", name:"Nuke, Sound & DaVinci Templates", sub:"16/32-bit ZIP EXR + VFXASM Audio + Grade", steps:["EXR Template","Nuke Tree","Audio Mix","Resolve Grade"] }
+];
+
+const TOOLS = [
+  { name:"Marvelous Designer", type:"PAID", lib:false, cat:"Primary Cloth Sim", use:"All character garments (shirts, Aditya's suit, lab coats) exported via Alembic (.abc) to Blender.", link:"marvelousdesigner.com", url:"https://www.marvelousdesigner.com" },
+  { name:"Blender 5.2.4 LTS", type:"FREE", lib:false, cat:"Core 3D Engine", use:"Cycles Texture Cache, AgX, Thin Wall shader, Light Groups + 16/32-bit ZIP EXR File Output.", link:"blender.org", url:"https://www.blender.org" },
+  { name:"Poly Haven", type:"FREE", lib:true, cat:"Material & HDRI Lib", use:"CC0 8K photoscanned PBR textures & HDRIs inside Asset Browser.", link:"polyhaven.com", url:"https://polyhaven.com" },
+  { name:"Fab (Quixel Megascans)", type:"FREE", lib:true, cat:"3D Scan Lib", use:"Photogrammetry scans for Act I trenches/sandbags & Act III forest boulders/bark.", link:"fab.com", url:"https://www.fab.com" },
+  { name:"BlenderKit", type:"FREE", lib:true, cat:"3D Asset Lib", use:"68k+ props & materials inside Blender for Act II desks, monitors, TVs & street props.", link:"blenderkit.com", url:"https://www.blenderkit.com" },
+  { name:"Sanctus Library", type:"PAID", lib:true, cat:"Procedural Shaders", use:"1,800+ procedural shaders & decals with rust/wear sliders for Unit-07 & lab steel.", link:"sanctusnodes.com", url:"https://sanctusnodes.com" },
+  { name:"materialiq (polygoniq)", type:"PAID", lib:true, cat:"PBR Material Lib", use:"Curated office carpets, cubicle fabric, lab linoleum & mahogany surfaces.", link:"polygoniq.com", url:"https://polygoniq.com/" },
+  { name:"KitBash3D Cargo", type:"PAID", lib:true, cat:"Industrial Kits", use:"Modular futuristic kits for Gokhale Bio-Tech Lab exterior & corridors.", link:"kitbash3d.com", url:"https://kitbash3d.com" },
+  { name:"iMeshh", type:"PAID", lib:true, cat:"Interior Asset Lib", use:"Studio-ready furniture for Aditya's penthouse & Agastya's room.", link:"imeshh.com", url:"https://imeshh.com" },
+  { name:"Rokoko Studio Live", type:"FREE", lib:false, cat:"Mocap Bridge", use:"Free FBX/BVH mocap import & retargeting to Blender rigs.", link:"rokoko.com", url:"https://www.rokoko.com" },
+  { name:"Auto-Rig Pro (Remap)", type:"PAID", lib:false, cat:"Mocap Cleanup", use:"Clean RGB body mocap retargeting, IK foot-locking & jitter cleanup.", link:"lucky3d.fr", url:"https://www.lucky3d.fr/auto-rig-pro/" },
+  { name:"EmberGen (JangaFX)", type:"PAID", lib:false, cat:"VFX / Pyro", use:"Real-time muzzle flashes, RPG exhaust & explosions exported as VDBs.", link:"jangafx.com", url:"https://jangafx.com/software/embergen/" },
+  { name:"RBDLab", type:"PAID", lib:false, cat:"Destruction", use:"Unit-10 RPG shattering, MetalSoft armor denting & fracture dust.", link:"befxstudios.com", url:"https://befxstudios.com/" },
+  { name:"KHAOS", type:"PAID", lib:false, cat:"VFX / Debris", use:"Procedural shockwaves, sparks & flying blast debris.", link:"Superhive Market", url:"https://superhivemarket.com/products/khaos-ultimate-explosion-simulator" },
+  { name:"Super Easy Ragdoll", type:"PAID", lib:false, cat:"Physics", use:"One-click ragdoll on impact frames (Unit-07 blast throw, collapsing volunteers).", link:"Superhive Market", url:"https://superhivemarket.com" },
+  { name:"Procedural Crowds", type:"PAID", lib:false, cat:"Crowds", use:"300-clerk Act II office grid & advancing warzone squads.", link:"Superhive Market", url:"https://superhivemarket.com" },
+  { name:"Geo-Scatter + Botaniq", type:"PAID", lib:false, cat:"Foliage", use:"Act III forest biomes, banyan trees, wind & camera-frustum culling.", link:"geoscatter.com", url:"https://www.geoscatter.com" },
+  { name:"BagaPie + Baga Ivy", type:"FREE", lib:false, cat:"Ivy & Env", use:"Climbing English ivy over rusted Unit-07 in Act III & lab scaffolding.", link:"f12studio.fr", url:"https://www.f12studio.fr/bagapie" },
+  { name:"Camera Shakify", type:"FREE", lib:false, cat:"Camera", use:"Handheld trench run & RPG concussion shake.", link:"GitHub", url:"https://github.com/EatTheFuture/camera_shakify" },
+  { name:"Photographer 5", type:"PAID", lib:false, cat:"Cinematography", use:"45°-90° narrow shutter, ISO, f-stop & anamorphic bokeh.", link:"Gumroad", url:"https://chafouin.gumroad.com/l/photographer5" },
+  { name:"Cablerator", type:"PAID", lib:false, cat:"Hard-Surface", use:"Neural cables in 114A, lab racks & Unit-07 hydraulics.", link:"Superhive Market", url:"https://superhivemarket.com" }
+];
+
+const RECIPES = [
+  ["Recipe 1: RPG Blast & Ragdoll (27B–30A)", "Pre-fracture Unit-10 in RBDLab (MetalSoft ON) + EmberGen 60-frame VDB + 50,000W Point Light pulse + Super Easy Ragdoll Force Field (800) on Unit-07 + Dynamic Paint wet mud trail."],
+  ["Recipe 2: Endless Pune Office (46A)", "1 hero cubicle + 3 clutter variants instanced in a 15×20 Geo-Nodes grid. Bake 4 MetaHuman typing loops + Procedural Crowds random frame offset under 4000K fluorescent area lights."],
+  ["Recipe 3: Spilled NIRA Compound (103A–105A)", "Small 35-frame Mantaflow Liquid domain at Res 128 on floor impact → convert to mesh + Smooth. Shade with Transmission 1.0, IOR 1.35 & amber Volume Absorption."],
+  ["Recipe 4: Scene 15 2.5D Delirium (109A–110A)", "Global Lattice modifier warping lab walls + 35→14mm Dolly Zoom + Nuke/Comp Radial Blur, Dispersion & brief Posterize pass so 3D fractures into 2.5D."],
+  ["Recipe 5: Brain Extraction & Cables (112A–114A)", "Tight 25° 6500K overhead spotlights. Brain: SSS 0.45 + wet Coat 1.0 (Roughness 0.04). Neural cables: Curves + Bevel with UV Wave/Gradient Emission pulse."],
+  ["Recipe 6: Rusted Unit-07 & God Rays (116A–117B)", "Baga Ivy over chassis + Normal-Z ColorRamp procedural moss on upward faces. Clearing inside Principled Volume cube (Density 0.008, Anisotropy 0.75) + 3200K low Sun Light."]
+];
+
+// State
+let db = JSON.parse(localStorage.getItem('narsanhar_os_v2') || '{"shots":{},"assets":{},"envs":{},"cast":{},"scratchpad":"","user":"Ashish","gasUrl":"","lastSync":""}');
+let activeShot = '1A';
+let shotFilter = 'ALL';
+let dirty = false;
+
+function markDirty() {
+  dirty = true;
+  const b = document.getElementById('sync-status');
+  b.textContent = 'Unsynced Changes';
+  b.className = 'sync-badge dirty';
+}
+
+function saveDB() {
+  localStorage.setItem('narsanhar_os_v2', JSON.stringify(db));
+  updateStats();
+}
+
+function setUser(u) { db.user = u; saveDB(); }
+function saveScratch(v) { db.scratchpad = v; markDirty(); saveDB(); }
+function setScale(v) { document.documentElement.style.setProperty('--scale', v); localStorage.setItem('narsanhar_v2_scale', v); }
+
+function switchTab(id, btn) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  btn.classList.add('active');
+}
+function goTab(idx) { switchTab(['dash','shots','assets','tools'][idx], document.querySelectorAll('.tab-btn')[idx]); }
+
+function getShotState(id) {
+  if (!db.shots[id]) db.shots[id] = { owner:'Both', steps:[false,false,false,false,false,false], notes:'', ts:0, by:db.user };
+  return db.shots[id];
+}
+
+function toggleShotStep(id, idx) {
+  const st = getShotState(id);
+  st.steps[idx] = !st.steps[idx];
+  st.ts = Date.now();
+  st.by = db.user;
+  markDirty(); saveDB(); renderShots(); selectShot(id);
+}
+
+function setShotOwner(id, val) {
+  const st = getShotState(id);
+  st.owner = val; st.ts = Date.now(); st.by = db.user;
+  markDirty(); saveDB(); renderShots();
+}
+
+function setShotNotes(id, val) {
+  const st = getShotState(id);
+  st.notes = val; st.ts = Date.now(); st.by = db.user;
+  markDirty(); saveDB();
+}
+
+function setShotFilter(f, btn) {
+  shotFilter = f;
+  document.querySelectorAll('#tab-shots .filter-btn').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderShots();
+}
+
+function renderShots() {
+  const q = (document.getElementById('shot-q').value || '').toLowerCase();
+  const envF = document.getElementById('env-filter').value;
+  const list = SHOTS.filter(s => {
+    const [id, t, act, env, title, cam, desc, trick, audio] = s;
+    const st = getShotState(id);
+    if (envF !== 'ALL' && env !== envF) return false;
+    if (shotFilter === 'ACT1' && act !== 'ACT1') return false;
+    if (shotFilter === 'ACT2' && act !== 'ACT2') return false;
+    if (shotFilter === 'ACT3' && act !== 'ACT3') return false;
+    if (shotFilter === 'ASHISH' && st.owner !== 'Ashish') return false;
+    if (shotFilter === 'AAYUSH' && st.owner !== 'Aayush') return false;
+    if (shotFilter === 'RDY_EXR' && !(st.steps[0] && st.steps[1] && st.steps[2] && !st.steps[3])) return false;
+    if (shotFilter === 'RDY_NUKE' && !(st.steps[3] && !st.steps[4])) return false;
+    if (q && !(`${id} ${env} ${title} ${desc} ${trick} ${audio}`.toLowerCase().includes(q))) return false;
+    return true;
+  });
+
+  document.getElementById('shot-list').innerHTML = list.map(s => {
+    const [id, t, act, env, title] = s;
+    const st = getShotState(id);
+    const dots = st.steps.map(d => `<span class="dot ${d?'on':''}"></span>`).join('');
+    return `<div class="shot-row ${id===activeShot?'selected':''}" onclick="selectShot('${id}')">
+      <span class="shot-id">${id}</span>
+      <span class="shot-t">${t}</span>
+      <span class="shot-title">${title}</span>
+      <div class="mini-dots" title="Mocap | MD/FX | Cam | EXR | Nuke | Edit">${dots}</div>
+    </div>`;
+  }).join('') || `<div style="padding:20px;color:var(--muted)">No matching shots.</div>`;
+}
+
+function getPanelCoords(shotIndex) {
+  const pageNum = Math.floor(shotIndex / 9) + 1;
+  const slot = shotIndex % 9;
+  const col = slot % 3;
+  const row = Math.floor(slot / 3);
+  const posX = [5.646, 50.0, 94.354][col];
+  const posY = [16.383, 51.383, 86.383][row];
+  const pageFile = `storyboards/page_${String(pageNum).padStart(2,'0')}.png`;
+  return { pageNum, pageFile, posX, posY };
+}
+
+function getLinkedMoodboard(act, env) {
+  let targetCat = 'act1';
+  if (act === 'ACT2') targetCat = (env === 'The Lab') ? 'act2-lab' : 'act2-office';
+  if (act === 'ACT3') targetCat = 'act3';
+  const matches = MOODBOARD.filter(m => m.c === targetCat);
+  return matches.slice(0, 6);
+}
+
+function openLightbox(relOrFull, title) {
+  const lb = document.getElementById('lightbox');
+  const img = document.getElementById('lb-img');
+  const cleanRel = relOrFull.replace(/^assets\//, '');
+  img.dataset.fb = '';
+  img.src = assetUrl(cleanRel);
+  img.onerror = () => imgFallback(img, cleanRel);
+  document.getElementById('lb-title').textContent = title;
+  lb.classList.add('open');
+}
+
+function selectShot(id) {
+  activeShot = id;
+  renderShots();
+  const idx = SHOTS.findIndex(s => s[0] === id);
+  const s = SHOTS[idx];
+  if (!s) return;
+  const [sid, t, act, env, title, cam, desc, trick, audio] = s;
+  const st = getShotState(sid);
+  const sb = getPanelCoords(idx);
+  const concepts = CONCEPTS[env] || [];
+  const mb = getLinkedMoodboard(act, env);
+  const prevId = idx > 0 ? SHOTS[idx - 1][0] : null;
+  const nextId = idx < SHOTS.length - 1 ? SHOTS[idx + 1][0] : null;
+
+  const pills = SHOT_STEPS.map((label, i) => {
+    const done = st.steps[i] ? 'done' : '';
+    return `<span class="step-pill ${done}" onclick="toggleShotStep('${sid}', ${i})">${st.steps[i]?'✓ ':''}${label}</span>`;
+  }).join('');
+
+  const refCards = [
+    ...concepts.map(c => `<div class="ref-thumb" onclick="openLightbox('${c.r}','${c.t}')"><img src="${assetUrl(c.r)}" onerror="imgFallback(this,'${c.r}')"><span>${c.t}</span></div>`),
+    ...mb.map(m => {
+      const rel = m.s.replace(/^assets\//,'');
+      return `<div class="ref-thumb" onclick="openLightbox('${rel}','${m.t.replace(/'/g,"")}')"><img src="${assetUrl(rel)}" onerror="imgFallback(this,'${rel}')"><span>${m.t}</span></div>`;
+    })
+  ].join('');
+
+  document.getElementById('shot-inspector').innerHTML = `
+    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:10px; flex-wrap:wrap; margin-bottom:10px;">
+      <div>
+        <span class="tag ${act==='ACT1'?'tag-red':(act==='ACT2'?'tag-cyan':'tag-green')}">${act} • ${env}</span>
+        <h2 style="font-size:1.2rem; margin-top:4px;">Shot ${sid} <span style="color:var(--muted); font-family:var(--font-mono); font-size:0.85rem;">@ ${t}</span></h2>
+        <div style="color:var(--cyan); font-weight:600; font-size:0.95rem;">${title}</div>
+      </div>
+      <div style="display:flex; gap:6px; align-items:center;">
+        <select class="sel" onchange="setShotOwner('${sid}', this.value)">
+          <option ${st.owner==='Both'?'selected':''}>Both</option>
+          <option ${st.owner==='Ashish'?'selected':''}>Ashish</option>
+          <option ${st.owner==='Aayush'?'selected':''}>Aayush</option>
+        </select>
+        <button class="btn" ${prevId?`onclick="selectShot('${prevId}')"`:'disabled style="opacity:0.4"'}>← ${prevId||''}</button>
+        <button class="btn" ${nextId?`onclick="selectShot('${nextId}')"`:'disabled style="opacity:0.4"'}>${nextId||''} →</button>
+      </div>
+    </div>
+
+    <!-- Exact Cropped Storyboard Panel -->
+    <div class="sb-panel-wrap" onclick="openLightbox('${sb.pageFile}', 'Storyboard Sheet ${sb.pageNum} — Shot ${sid}')" title="Click to view full 9-panel sheet">
+      <div class="sb-panel-crop" id="sb-crop-${sid}" style="background-image:url('${assetUrl(sb.pageFile)}'), url('${REMOTE_BASE + sb.pageFile}'); background-position:${sb.posX}% ${sb.posY}%;"></div>
+      <span class="sb-caption">Sheet ${sb.pageNum} • Click for Full Page ↗</span>
+    </div>
+
+    <div class="label">Pipeline Checkoff (Click Steps)</div>
+    <div class="pill-row">${pills}</div>
+
+    <div class="insp-box"><strong>Camera & Beat:</strong> ${cam} — ${desc}</div>
+    <div class="insp-box trick-box"><strong>Blender 5.2 + Addon Trick:</strong> ${trick}</div>
+    <div class="insp-box audio-box"><strong>VFXASM Audio Spotting:</strong> ${audio}</div>
+
+    <div class="label" style="margin-top:10px;">Director Shot Notes</div>
+    <textarea class="notes-area" placeholder="Notes on mocap take, EXR version, Nuke tweaks..." oninput="setShotNotes('${sid}', this.value)">${st.notes || ''}</textarea>
+
+    <div class="label" style="margin-top:12px;">Linked Concept Art & Moodboard Refs (Click to Enlarge)</div>
+    <div class="ref-strip">${refCards}</div>
+  `;
+}
+
+function toggleGroupStep(bucket, id, idx) {
+  if (!db[bucket][id]) db[bucket][id] = { owner:'Both', steps:[], ts:0, by:db.user };
+  const st = db[bucket][id];
+  st.steps[idx] = !st.steps[idx];
+  st.ts = Date.now(); st.by = db.user;
+  markDirty(); saveDB(); renderAssets();
+}
+
+function setGroupOwner(bucket, id, val) {
+  if (!db[bucket][id]) db[bucket][id] = { owner:'Both', steps:[], ts:0, by:db.user };
+  db[bucket][id].owner = val; db[bucket][id].ts = Date.now(); db[bucket][id].by = db.user;
+  markDirty(); saveDB();
+}
+
+function renderGroupCards(list, bucket, containerId, defaultSteps) {
+  document.getElementById(containerId).innerHTML = list.map(it => {
+    const steps = it.steps || defaultSteps;
+    const st = db[bucket][it.id] || { owner:'Both', steps:[] };
+    const pills = steps.map((lbl, i) => `<span class="step-pill ${st.steps[i]?'done':''}" onclick="toggleGroupStep('${bucket}','${it.id}',${i})">${st.steps[i]?'✓ ':''}${lbl}</span>`).join('');
+    return `<div class="card">
+      <h3><span>${it.name}</span>
+        <select class="sel" onchange="setGroupOwner('${bucket}','${it.id}',this.value)">
+          <option ${st.owner==='Both'?'selected':''}>Both</option>
+          <option ${st.owner==='Ashish'?'selected':''}>Ashish</option>
+          <option ${st.owner==='Aayush'?'selected':''}>Aayush</option>
+        </select>
+      </h3>
+      <div class="label" style="margin-bottom:8px;">${it.sub}</div>
+      <div class="pill-row" style="margin:0;">${pills}</div>
+    </div>`;
+  }).join('');
+}
+
+function renderAssets() {
+  renderGroupCards(ASSETS_LIST, 'assets', 'grid-assets');
+  renderGroupCards(ENVS_LIST, 'envs', 'grid-envs', ENV_STEPS);
+  renderGroupCards(CAST_LIST, 'cast', 'grid-cast');
+}
+
+function renderTools(filter, btn) {
+  if (btn) {
+    document.querySelectorAll('#tab-tools .filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+  }
+  const list = filter === 'ALL' ? TOOLS : (filter === 'LIB' ? TOOLS.filter(t => t.lib) : TOOLS.filter(t => t.type === filter));
+  document.getElementById('tools-grid').innerHTML = list.map(t => `
+    <div class="card" style="display:flex; flex-direction:column; justify-content:space-between;">
+      <div>
+        <div class="label">${t.cat} ${t.lib?'• LIBRARY':''}</div>
+        <h3>${t.name} <span class="tag ${t.type==='FREE'?'tag-green':'tag-amber'}">${t.type}</span></h3>
+        <p style="font-size:0.88rem; color:var(--muted); margin-bottom:10px;">${t.use}</p>
+      </div>
+      <a href="${t.url}" target="_blank" rel="noopener noreferrer" style="font-family:var(--font-mono); font-size:0.78rem; color:var(--cyan); text-decoration:none; font-weight:700; border-top:1px solid var(--border); padding-top:8px;">Open ${t.link} ↗</a>
+    </div>
+  `).join('');
+}
+
+function calcPct(list, bucket, defSteps) {
+  let tot = 0, done = 0;
+  list.forEach(it => {
+    const steps = it.steps || defSteps;
+    const st = db[bucket][it.id];
+    steps.forEach((_, i) => { tot++; if (st && st.steps[i]) done++; });
+  });
+  return tot ? Math.round((done / tot) * 100) : 0;
+}
+
+function updateStats() {
+  const setBar = (id, pct) => {
+    document.getElementById('pct-' + id).textContent = pct + '%';
+    document.getElementById('bar-' + id).style.width = pct + '%';
+  };
+  setBar('assets', calcPct(ASSETS_LIST, 'assets'));
+  setBar('envs', calcPct(ENVS_LIST, 'envs', ENV_STEPS));
+  setBar('cast', calcPct(CAST_LIST, 'cast'));
+
+  let s3d=0, sExr=0, sNuke=0, sEdit=0;
+  SHOTS.forEach(([id]) => {
+    const st = db.shots[id];
+    if (!st) return;
+    if (st.steps[0] && st.steps[1] && st.steps[2]) s3d++;
+    if (st.steps[3]) sExr++;
+    if (st.steps[4]) sNuke++;
+    if (st.steps[5]) sEdit++;
+  });
+  const n = SHOTS.length;
+  setBar('3d', Math.round((s3d/n)*100));
+  setBar('exr', Math.round((sExr/n)*100));
+  setBar('nuke', Math.round((sNuke/n)*100));
+  setBar('edit', Math.round((sEdit/n)*100));
+}
+
+// 2-Way Google Sheets Sync
+function openCloudModal() {
+  document.getElementById('gas-url-input').value = db.gasUrl || '';
+  document.getElementById('cloud-modal').classList.add('open');
+}
+function saveGasUrl() {
+  db.gasUrl = document.getElementById('gas-url-input').value.trim();
+  saveDB();
+  document.getElementById('cloud-modal').classList.remove('open');
+}
+
+function buildSyncPayload() {
+  const shots = SHOTS.map(([id, t, act, env, title]) => {
+    const st = getShotState(id);
+    return {
+      ID: id, Time: t, Act: act, Environment: env, Title: title, Owner: st.owner,
+      Mocap_Anim: !!st.steps[0], MD_FX: !!st.steps[1], Cam_Light: !!st.steps[2],
+      EXR_Render: !!st.steps[3], Nuke_Comp: !!st.steps[4], Edit_Grade: !!st.steps[5],
+      Notes: st.notes || '', UpdatedAt: st.ts || 0, UpdatedBy: st.by || db.user
+    };
+  });
+  const mapGroup = (list, bucket, keys, defSteps) => list.map(it => {
+    const st = db[bucket][it.id] || { owner:'Both', steps:[], ts:0, by:db.user };
+    const obj = { ID: it.id, Name: it.name, Owner: st.owner, UpdatedAt: st.ts || 0, UpdatedBy: st.by || db.user };
+    keys.forEach((k, i) => obj[k] = !!st.steps[i]);
+    return obj;
+  });
+  return {
+    shots,
+    assets: mapGroup(ASSETS_LIST, 'assets', ['Step1','Step2','Step3','Step4','Step5','Step6']),
+    envs: mapGroup(ENVS_LIST, 'envs', ['Blockout','Scatter_Geo','Texture_Shade','Base_Light','Master_Scene'], ENV_STEPS),
+    cast: mapGroup(CAST_LIST, 'cast', ['Step1','Step2','Step3','Step4']),
+    scratchpad: db.scratchpad || ''
+  };
+}
+
+function applyRemoteData(remote) {
+  if (remote.shots) remote.shots.forEach(r => {
+    const loc = getShotState(r.ID);
+    const rTs = Number(r.UpdatedAt) || 0;
+    if (rTs >= (loc.ts || 0)) {
+      db.shots[r.ID] = {
+        owner: r.Owner || 'Both',
+        steps: [!!r.Mocap_Anim, !!r.MD_FX, !!r.Cam_Light, !!r.EXR_Render, !!r.Nuke_Comp, !!r.Edit_Grade],
+        notes: r.Notes || '', ts: rTs, by: r.UpdatedBy || 'Cloud'
+      };
+    }
+  });
+  const mergeGrp = (rows, bucket, keys) => {
+    if (!rows) return;
+    rows.forEach(r => {
+      const loc = db[bucket][r.ID] || { ts:0 };
+      const rTs = Number(r.UpdatedAt) || 0;
+      if (rTs >= (loc.ts || 0)) {
+        db[bucket][r.ID] = { owner: r.Owner || 'Both', steps: keys.map(k => !!r[k]), ts: rTs, by: r.UpdatedBy || 'Cloud' };
+      }
+    });
+  };
+  mergeGrp(remote.assets, 'assets', ['Step1','Step2','Step3','Step4','Step5','Step6']);
+  mergeGrp(remote.envs, 'envs', ['Blockout','Scatter_Geo','Texture_Shade','Base_Light','Master_Scene']);
+  mergeGrp(remote.cast, 'cast', ['Step1','Step2','Step3','Step4']);
+  if (typeof remote.scratchpad === 'string' && remote.scratchpad.length > 0) {
+    db.scratchpad = remote.scratchpad;
+    document.getElementById('global-scratch').value = db.scratchpad;
+  }
+}
+
+async function pushToCloud() {
+  if (!db.gasUrl) return openCloudModal();
+  const btn = document.getElementById('push-btn'); btn.textContent = 'Pushing...';
+  try {
+    const res = await fetch(db.gasUrl, { method:'POST', body:JSON.stringify(buildSyncPayload()), headers:{'Content-Type':'text/plain;charset=utf-8'} });
+    const merged = await res.json();
+    applyRemoteData(merged);
+    dirty = false;
+    const b = document.getElementById('sync-status');
+    b.textContent = 'Synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    b.className = 'sync-badge ok';
+    saveDB(); renderShots(); renderAssets(); selectShot(activeShot);
+  } catch (e) { alert('Push failed—check Web App URL & permissions.'); }
+  btn.textContent = 'Push ⇧';
+}
+
+async function pullFromCloud() {
+  if (!db.gasUrl) return openCloudModal();
+  const btn = document.getElementById('pull-btn'); btn.textContent = 'Pulling...';
+  try {
+    const res = await fetch(db.gasUrl, { redirect:'follow' });
+    const remote = await res.json();
+    applyRemoteData(remote);
+    dirty = false;
+    const b = document.getElementById('sync-status');
+    b.textContent = 'Pulled ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    b.className = 'sync-badge ok';
+    saveDB(); renderShots(); renderAssets(); selectShot(activeShot);
+  } catch (e) { alert('Pull failed—check Web App URL.'); }
+  btn.textContent = 'Pull ⇩';
+}
+
+function exportJSON() {
+  const blob = new Blob([JSON.stringify(db, null, 2)], { type:'application/json' });
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = `narsanhar_os_v2_${new Date().toISOString().slice(0,10)}.json`; a.click();
+}
+
+function startCountdown() {
+  const target = new Date('2027-03-01T23:59:59').getTime();
+  const tick = () => {
+    const diff = target - Date.now();
+    const el = document.getElementById('countdown');
+    if (diff <= 0) { el.textContent = 'DEADLINE: 01 MAR 2027'; return; }
+    const d = Math.floor(diff / 86400000);
+    const h = Math.floor((diff % 86400000) / 3600000);
+    const m = Math.floor((diff % 3600000) / 60000);
+    el.textContent = `LOCK 01 MAR 2027 • ${d}D ${h}H ${m}M`;
+  };
+  tick(); setInterval(tick, 30000);
+}
+
+// Init
+const sc = localStorage.getItem('narsanhar_v2_scale'); if (sc) setScale(sc);
+document.getElementById('user-role').value = db.user || 'Ashish';
+document.getElementById('global-scratch').value = db.scratchpad || '';
+document.getElementById('recipes-grid').innerHTML = RECIPES.map(([t, b]) => `<div class="card"><h3>${t}</h3><p style="font-size:0.9rem;color:var(--muted)">${b}</p></div>`).join('');
+renderTools('ALL');
+renderAssets();
+renderShots();
+selectShot('1A');
+updateStats();
+startCountdown();
+</script>
+</body>
+</html>
+

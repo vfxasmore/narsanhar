@@ -202,6 +202,36 @@
   .modal-card { background: var(--panel); border: 1px solid var(--border); border-radius: 14px; padding: 22px; max-width: 960px; width: 100%; max-height: 92vh; overflow-y: auto; }
   .modal-card img { width: 100%; max-height: 74vh; object-fit: contain; border-radius: 8px; background: #000; }
 
+  /* v2.5 Ambient Orbs, Boot Screen, Themes, Ring & Zen Mode */
+  body.theme-cyan { --bg:#060a10; --panel:#0d131d; --panel-2:#141d2b; --crimson:#38bdf8; }
+  body.theme-emerald { --bg:#060c09; --panel:#0d1612; --panel-2:#14211b; --crimson:#10b981; }
+  #ambient-orbs { position: fixed; inset: 0; pointer-events: none; z-index: -1; overflow: hidden; }
+  .orb { position: absolute; border-radius: 50%; filter: blur(130px); opacity: 0.14; animation: floatOrb 26s infinite alternate ease-in-out; }
+  .orb-a { width: 42vw; height: 42vw; background: var(--crimson); top: -10%; left: -5%; }
+  .orb-b { width: 38vw; height: 38vw; background: var(--cyan); bottom: -12%; right: -5%; animation-delay: -11s; }
+  @keyframes floatOrb { 0% { transform: translate(0,0) scale(1); } 100% { transform: translate(6vw,-5vh) scale(1.12); } }
+
+  #boot-screen { position: fixed; inset: 0; background: #06070a; z-index: 9999; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px; transition: opacity 0.45s ease; }
+  #boot-screen.hidden { opacity: 0; pointer-events: none; }
+  .boot-title { font-size: clamp(1.6rem, 3vw, 2.8rem); font-weight: 900; letter-spacing: 0.14em; }
+  .boot-title span { color: var(--crimson); }
+  .boot-log { font-family: var(--font-mono); font-size: 0.8rem; color: var(--cyan); min-height: 44px; text-align: center; opacity: 0.9; }
+  .boot-btn { background: transparent; color: var(--crimson); border: 1.5px solid var(--crimson); padding: 14px 36px; font-family: var(--font-mono); font-size: 0.9rem; font-weight: 800; letter-spacing: 0.18em; border-radius: 8px; cursor: pointer; box-shadow: 0 0 24px rgba(239,35,60,0.25); transition: 0.2s; }
+  .boot-btn:hover { background: var(--crimson); color: #fff; transform: scale(1.03); }
+
+  body.zen-mode header, body.zen-mode nav { display: none; }
+  .zen-exit { display: none; position: fixed; bottom: 14px; right: 14px; z-index: 150; }
+  body.zen-mode .zen-exit { display: block; }
+
+  .ring-wrap { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .ring-svg { width: 118px; height: 118px; transform: rotate(-90deg); flex-shrink: 0; }
+  .ring-svg circle { fill: none; stroke-width: 10; stroke-linecap: round; }
+  .ring-bg { stroke: var(--panel-2); }
+  .ring-fg { stroke: var(--emerald); stroke-dasharray: 314; stroke-dashoffset: 314; transition: stroke-dashoffset 0.8s ease; }
+
+  .step-pill { transition: transform 0.1s ease, background 0.15s, border-color 0.15s; }
+  .step-pill:active { transform: scale(0.94); }
+
   @media (max-width: 980px) {
     .explorer-layout { grid-template-columns: 1fr; }
     .inspector { position: static; order: -1; }
@@ -211,9 +241,20 @@
 </head>
 <body>
 
+<div id="ambient-orbs"><div class="orb orb-a"></div><div class="orb orb-b"></div></div>
+
+<div id="boot-screen">
+  <div class="boot-title">नरसंहार <span>NARSANHAR</span> // OS v2.5</div>
+  <div class="boot-log" id="boot-log">READY • 147 BOARDS • 8 MASTER ENVIRONMENTS • AUTO-SYNC ENGINE</div>
+  <button class="boot-btn" onclick="initSystem()">[ INITIALIZE STUDIO OS ]</button>
+  <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--muted);">Press ENTER or Click to Boot & Enable Tactile Audio</div>
+</div>
+
+<button class="btn btn-red zen-exit" onclick="toggleZen()">Exit Zen (Z)</button>
+
 <header>
   <div class="brand">
-    <span class="badge-v2">STUDIO OS v2</span>
+    <span class="badge-v2">STUDIO OS v2.5</span>
     <div>
       <h1>नरसंहार <span>NARSANHAR</span> • UNIFIED PRODUCTION OS</h1>
       <small>Blender 5.2.4 LTS • MetaHumans + Marvelous Designer • ZIP EXR (16b RGBA / 32b Utility) • Nuke & Resolve</small>
@@ -225,11 +266,19 @@
       <option value="Ashish">User: Ashish</option>
       <option value="Aayush">User: Aayush</option>
     </select>
-    <span class="sync-badge" id="sync-status">Local Only</span>
+    <select class="sel" id="theme-sel" onchange="setTheme(this.value)" title="Dark Theme">
+      <option value="crimson">Theme: Crimson</option>
+      <option value="cyan">Theme: Tactical Cyan</option>
+      <option value="emerald">Theme: Forest</option>
+    </select>
+    <span class="sync-badge" id="sync-status">Auto-Sync Ready</span>
     <button class="btn btn-emerald" id="push-btn" onclick="pushToCloud()">Push ⇧</button>
     <button class="btn btn-cyan" id="pull-btn" onclick="pullFromCloud()">Pull ⇩</button>
+    <button class="btn" id="mute-btn" onclick="toggleMute()" title="Toggle UI Sounds">🔊</button>
+    <button class="btn" onclick="toggleZen()" title="Zen Focus Mode (Z)">Zen</button>
+    <button class="btn" onclick="openShortcuts()" title="Keyboard Shortcuts (?)">?</button>
     <button class="btn" onclick="openCloudModal()">Sync Setup</button>
-    <button class="btn" onclick="exportJSON()">Backup JSON</button>
+    <button class="btn" onclick="exportJSON()">Backup</button>
     <button class="btn" onclick="setScale(0.9)">A-</button>
     <button class="btn" onclick="setScale(1.02)">A</button>
     <button class="btn" onclick="setScale(1.18)">A+</button>
@@ -247,6 +296,23 @@
 <main>
   <!-- TAB 1: DASHBOARD -->
   <section id="tab-dash" class="view active">
+    <div class="grid-2" style="margin-bottom:16px;">
+      <div class="card ring-wrap">
+        <svg class="ring-svg" viewBox="0 0 120 120">
+          <circle class="ring-bg" cx="60" cy="60" r="50"></circle>
+          <circle class="ring-fg" id="overall-ring" cx="60" cy="60" r="50"></circle>
+        </svg>
+        <div>
+          <div class="label">Overall Film Completion</div>
+          <div style="font-size:2rem; font-weight:900; font-family:var(--font-mono);" id="overall-pct">0%</div>
+          <div style="font-size:0.86rem; color:var(--muted);" id="pace-info">0 / 147 Shots Final Locked • Press ? for Shortcuts</div>
+        </div>
+      </div>
+      <div class="card" style="display:flex; flex-direction:column; justify-content:center;">
+        <div class="label">Live Auto-Sync & Co-Director Mode</div>
+        <div style="font-size:0.95rem; margin-top:4px;">Changes auto-push in <strong>1.5s</strong> & pull every <strong>25s</strong> via Google Sheets Field-Level Delta Merge—neither Ashish nor Aayush can overwrite the other's checked steps.</div>
+      </div>
+    </div>
     <div class="flow-board">
       <div class="flow-col">
         <div class="label">00 • Pre-Prod (Locked)</div>
@@ -410,6 +476,24 @@
     <div class="mb-grid" id="mb-grid"></div>
   </section>
 </main>
+
+<!-- SHORTCUTS MODAL -->
+<div class="modal-bg" id="shortcuts-modal" onclick="if(event.target===this)this.classList.remove('open')">
+  <div class="modal-card" style="max-width:540px;">
+    <h3 style="margin-bottom:12px;">Keyboard Shortcuts</h3>
+    <div style="display:grid; grid-template-columns:130px 1fr; gap:8px; font-size:0.88rem;">
+      <code>1 – 5</code><span>Switch between Tabs 01–05</span>
+      <code>← / →</code> or <code>J / K</code><span>Previous / Next Shot in Explorer</span>
+      <code>Shift + 1..6</code><span>Toggle pipeline steps 1–6 on active shot</span>
+      <code>/</code><span>Focus Shot Search box</span>
+      <code>Space</code><span>Open / Close Full Storyboard Sheet</span>
+      <code>Z</code><span>Toggle Zen Focus Mode (2nd monitor)</span>
+      <code>?</code><span>Show / Hide this Shortcuts Guide</span>
+      <code>Esc</code><span>Close any modal / Exit Zen Mode</span>
+    </div>
+    <div style="text-align:right; margin-top:16px;"><button class="btn" onclick="document.getElementById('shortcuts-modal').classList.remove('open')">Close</button></div>
+  </div>
+</div>
 
 <!-- CLOUD SYNC MODAL -->
 <div class="modal-bg" id="cloud-modal" onclick="if(event.target===this)this.classList.remove('open')">
@@ -838,17 +922,70 @@ const RECIPES = [
   ["Recipe 6: Rusted Unit-07 & God Rays (116A–117B)", "Baga Ivy over chassis + Normal-Z ColorRamp procedural moss on upward faces. Clearing inside Principled Volume cube (Density 0.008, Anisotropy 0.75) + 3200K low Sun Light."]
 ];
 
-// State
+// State & Default Deployed Sync URL
+const DEFAULT_GAS_URL = 'https://script.google.com/macros/s/AKfycbzZVRV4R0y6Mb11I7tuoP6eKpO1Qqd0dL3gapfhEjPb6CGUFpr-ikW1k91lf4peJFAKYw/exec';
 let db = JSON.parse(localStorage.getItem('narsanhar_os_v2') || '{"shots":{},"assets":{},"envs":{},"cast":{},"scratchpad":"","user":"Ashish","gasUrl":"","lastSync":""}');
+if (!db.gasUrl) db.gasUrl = DEFAULT_GAS_URL;
 let activeShot = '1A';
 let shotFilter = 'ALL';
 let dirty = false;
+let dirtyQueue = { shots:{}, assets:{}, envs:{}, cast:{}, scratch:false };
+let autoPushTimer = null;
+let isSyncing = false;
+let muted = localStorage.getItem('narsanhar_muted') === '1';
+let audioCtx = null;
+
+function playTone(freq = 660, dur = 0.06, type = 'sine', vol = 0.06) {
+  if (muted) return;
+  try {
+    if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+    if (audioCtx.state === 'suspended') audioCtx.resume();
+    const o = audioCtx.createOscillator();
+    const g = audioCtx.createGain();
+    o.type = type; o.frequency.setValueAtTime(freq, audioCtx.currentTime);
+    g.gain.setValueAtTime(vol, audioCtx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + dur);
+    o.connect(g); g.connect(audioCtx.destination);
+    o.start(); o.stop(audioCtx.currentTime + dur);
+  } catch (e) {}
+}
+
+function toggleMute() {
+  muted = !muted;
+  localStorage.setItem('narsanhar_muted', muted ? '1' : '0');
+  document.getElementById('mute-btn').textContent = muted ? '🔇' : '🔊';
+}
+
+function setTheme(t) {
+  document.body.classList.remove('theme-cyan', 'theme-emerald');
+  if (t === 'cyan') document.body.classList.add('theme-cyan');
+  if (t === 'emerald') document.body.classList.add('theme-emerald');
+  localStorage.setItem('narsanhar_theme', t);
+}
+
+function toggleZen() { document.body.classList.toggle('zen-mode'); playTone(520, 0.05); }
+function openShortcuts() { document.getElementById('shortcuts-modal').classList.add('open'); }
+
+function initSystem() {
+  playTone(523, 0.12, 'sine', 0.08);
+  setTimeout(() => playTone(784, 0.18, 'sine', 0.08), 90);
+  document.getElementById('boot-screen').classList.add('hidden');
+  sessionStorage.setItem('narsanhar_booted', '1');
+}
+
+function queueDirtyField(bucket, id, field) {
+  if (!dirtyQueue[bucket][id]) dirtyQueue[bucket][id] = new Set();
+  dirtyQueue[bucket][id].add(field);
+  markDirty();
+}
 
 function markDirty() {
   dirty = true;
   const b = document.getElementById('sync-status');
-  b.textContent = 'Unsynced Changes';
+  b.textContent = 'Auto-Syncing...';
   b.className = 'sync-badge dirty';
+  clearTimeout(autoPushTimer);
+  autoPushTimer = setTimeout(() => { pushToCloud(true); }, 1500);
 }
 
 function saveDB() {
@@ -856,8 +993,8 @@ function saveDB() {
   updateStats();
 }
 
-function setUser(u) { db.user = u; saveDB(); }
-function saveScratch(v) { db.scratchpad = v; markDirty(); saveDB(); }
+function setUser(u) { db.user = u; saveDB(); playTone(600, 0.04); }
+function saveScratch(v) { db.scratchpad = v; dirtyQueue.scratch = true; markDirty(); saveDB(); }
 function setScale(v) { document.documentElement.style.setProperty('--scale', v); localStorage.setItem('narsanhar_v2_scale', v); }
 
 function switchTab(id, btn) {
@@ -865,32 +1002,38 @@ function switchTab(id, btn) {
   document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
   document.getElementById('tab-' + id).classList.add('active');
   btn.classList.add('active');
+  playTone(480, 0.04);
 }
 function goTab(idx) { switchTab(['dash','shots','assets','tools','bible'][idx], document.querySelectorAll('.tab-btn')[idx]); }
 
 function getShotState(id) {
-  if (!db.shots[id]) db.shots[id] = { owner:'Both', steps:[false,false,false,false,false,false], notes:'', ts:0, by:db.user };
+  if (!db.shots[id]) db.shots[id] = { owner:'Both', steps:[false,false,false,false,false,false], notes:'', ts:0, by:'' };
   return db.shots[id];
 }
 
+const SHOT_FIELDS = ['Mocap_Anim','MD_FX','Cam_Light','EXR_Render','Nuke_Comp','Edit_Grade'];
 function toggleShotStep(id, idx) {
   const st = getShotState(id);
   st.steps[idx] = !st.steps[idx];
   st.ts = Date.now();
   st.by = db.user;
-  markDirty(); saveDB(); renderShots(); selectShot(id);
+  playTone(st.steps[idx] ? 880 : 420, 0.06);
+  queueDirtyField('shots', id, SHOT_FIELDS[idx]);
+  saveDB(); renderShots(); selectShot(id);
 }
 
 function setShotOwner(id, val) {
   const st = getShotState(id);
   st.owner = val; st.ts = Date.now(); st.by = db.user;
-  markDirty(); saveDB(); renderShots();
+  queueDirtyField('shots', id, 'Owner');
+  saveDB(); renderShots();
 }
 
 function setShotNotes(id, val) {
   const st = getShotState(id);
   st.notes = val; st.ts = Date.now(); st.by = db.user;
-  markDirty(); saveDB();
+  queueDirtyField('shots', id, 'Notes');
+  saveDB();
 }
 
 function setShotFilter(f, btn) {
@@ -1029,18 +1172,26 @@ function selectShot(id) {
   `;
 }
 
+const BUCKET_KEYS = {
+  assets: ['Step1','Step2','Step3','Step4','Step5','Step6'],
+  envs: ['Blockout','Scatter_Geo','Texture_Shade','Base_Light','Master_Scene'],
+  cast: ['Step1','Step2','Step3','Step4']
+};
 function toggleGroupStep(bucket, id, idx) {
-  if (!db[bucket][id]) db[bucket][id] = { owner:'Both', steps:[], ts:0, by:db.user };
+  if (!db[bucket][id]) db[bucket][id] = { owner:'Both', steps:[], ts:0, by:'' };
   const st = db[bucket][id];
   st.steps[idx] = !st.steps[idx];
   st.ts = Date.now(); st.by = db.user;
-  markDirty(); saveDB(); renderAssets();
+  playTone(st.steps[idx] ? 880 : 420, 0.06);
+  queueDirtyField(bucket, id, BUCKET_KEYS[bucket][idx]);
+  saveDB(); renderAssets();
 }
 
 function setGroupOwner(bucket, id, val) {
-  if (!db[bucket][id]) db[bucket][id] = { owner:'Both', steps:[], ts:0, by:db.user };
+  if (!db[bucket][id]) db[bucket][id] = { owner:'Both', steps:[], ts:0, by:'' };
   db[bucket][id].owner = val; db[bucket][id].ts = Date.now(); db[bucket][id].by = db.user;
-  markDirty(); saveDB();
+  queueDirtyField(bucket, id, 'Owner');
+  saveDB();
 }
 
 function renderGroupCards(list, bucket, containerId, defaultSteps) {
@@ -1105,9 +1256,12 @@ function updateStats() {
     document.getElementById('pct-' + id).textContent = pct + '%';
     document.getElementById('bar-' + id).style.width = pct + '%';
   };
-  setBar('assets', calcPct(ASSETS_LIST, 'assets'));
-  setBar('envs', calcPct(ENVS_LIST, 'envs', ENV_STEPS));
-  setBar('cast', calcPct(CAST_LIST, 'cast'));
+  const pAst = calcPct(ASSETS_LIST, 'assets');
+  const pEnv = calcPct(ENVS_LIST, 'envs', ENV_STEPS);
+  const pCast = calcPct(CAST_LIST, 'cast');
+  setBar('assets', pAst);
+  setBar('envs', pEnv);
+  setBar('cast', pCast);
 
   let s3d=0, sExr=0, sNuke=0, sEdit=0;
   SHOTS.forEach(([id]) => {
@@ -1119,108 +1273,170 @@ function updateStats() {
     if (st.steps[5]) sEdit++;
   });
   const n = SHOTS.length;
-  setBar('3d', Math.round((s3d/n)*100));
-  setBar('exr', Math.round((sExr/n)*100));
-  setBar('nuke', Math.round((sNuke/n)*100));
-  setBar('edit', Math.round((sEdit/n)*100));
+  const p3d = Math.round((s3d/n)*100), pExr = Math.round((sExr/n)*100), pNuke = Math.round((sNuke/n)*100), pEdit = Math.round((sEdit/n)*100);
+  setBar('3d', p3d); setBar('exr', pExr); setBar('nuke', pNuke); setBar('edit', pEdit);
+
+  const overall = Math.round((pAst + pEnv + pCast + p3d + pExr + pNuke + pEdit) / 7);
+  const ring = document.getElementById('overall-ring');
+  if (ring) ring.style.strokeDashoffset = 314 - (314 * overall / 100);
+  const op = document.getElementById('overall-pct');
+  if (op) op.textContent = overall + '%';
+  const pi = document.getElementById('pace-info');
+  if (pi) {
+    const daysLeft = Math.max(1, Math.ceil((new Date('2027-03-01T23:59:59').getTime() - Date.now()) / 86400000));
+    const pace = ((n - sEdit) / daysLeft).toFixed(1);
+    pi.textContent = `${sEdit} / ${n} Shots Locked • Required Pace: ${pace} shots/day`;
+  }
 }
 
-// 2-Way Google Sheets Sync
+// 2-Way Auto-Sync (Field-Level Delta Merge)
 function openCloudModal() {
-  document.getElementById('gas-url-input').value = db.gasUrl || '';
+  document.getElementById('gas-url-input').value = db.gasUrl || DEFAULT_GAS_URL;
   document.getElementById('cloud-modal').classList.add('open');
 }
 function saveGasUrl() {
-  db.gasUrl = document.getElementById('gas-url-input').value.trim();
+  db.gasUrl = document.getElementById('gas-url-input').value.trim() || DEFAULT_GAS_URL;
   saveDB();
   document.getElementById('cloud-modal').classList.remove('open');
+  pullFromCloud(true);
 }
 
-function buildSyncPayload() {
-  const shots = SHOTS.map(([id, t, act, env, title]) => {
+function buildDeltaPayload(forceFull = false) {
+  const shots = [];
+  SHOTS.forEach(([id, t, act, env, title]) => {
+    const dSet = dirtyQueue.shots[id];
+    if (!forceFull && !dSet) return;
     const st = getShotState(id);
-    return {
+    const obj = {
       ID: id, Time: t, Act: act, Environment: env, Title: title, Owner: st.owner,
       Mocap_Anim: !!st.steps[0], MD_FX: !!st.steps[1], Cam_Light: !!st.steps[2],
       EXR_Render: !!st.steps[3], Nuke_Comp: !!st.steps[4], Edit_Grade: !!st.steps[5],
-      Notes: st.notes || '', UpdatedAt: st.ts || 0, UpdatedBy: st.by || db.user
+      Notes: st.notes || '', SyncTS: st.ts || 0, UpdatedBy: st.ts > 0 ? (st.by || db.user) : ''
     };
+    if (!forceFull && dSet) obj._dirtyFields = Array.from(dSet);
+    shots.push(obj);
   });
-  const mapGroup = (list, bucket, keys, defSteps) => list.map(it => {
-    const st = db[bucket][it.id] || { owner:'Both', steps:[], ts:0, by:db.user };
-    const obj = { ID: it.id, Name: it.name, Owner: st.owner, UpdatedAt: st.ts || 0, UpdatedBy: st.by || db.user };
-    keys.forEach((k, i) => obj[k] = !!st.steps[i]);
-    return obj;
-  });
-  return {
-    shots,
-    assets: mapGroup(ASSETS_LIST, 'assets', ['Step1','Step2','Step3','Step4','Step5','Step6']),
-    envs: mapGroup(ENVS_LIST, 'envs', ['Blockout','Scatter_Geo','Texture_Shade','Base_Light','Master_Scene'], ENV_STEPS),
-    cast: mapGroup(CAST_LIST, 'cast', ['Step1','Step2','Step3','Step4']),
-    scratchpad: db.scratchpad || ''
+
+  const buildGrp = (list, bucket, keys, defSteps) => {
+    const arr = [];
+    list.forEach(it => {
+      const dSet = dirtyQueue[bucket][it.id];
+      if (!forceFull && !dSet) return;
+      const st = db[bucket][it.id] || { owner:'Both', steps:[], ts:0, by:'' };
+      const obj = { ID: it.id, Name: it.name, Owner: st.owner, SyncTS: st.ts || 0, UpdatedBy: st.ts > 0 ? (st.by || db.user) : '' };
+      keys.forEach((k, i) => obj[k] = !!st.steps[i]);
+      if (!forceFull && dSet) obj._dirtyFields = Array.from(dSet);
+      arr.push(obj);
+    });
+    return arr;
   };
+
+  const payload = {
+    actor: db.user,
+    shots,
+    assets: buildGrp(ASSETS_LIST, 'assets', BUCKET_KEYS.assets),
+    envs: buildGrp(ENVS_LIST, 'envs', BUCKET_KEYS.envs, ENV_STEPS),
+    cast: buildGrp(CAST_LIST, 'cast', BUCKET_KEYS.cast)
+  };
+  if (forceFull || dirtyQueue.scratch) payload.scratchpad = db.scratchpad || '';
+  return payload;
 }
 
 function applyRemoteData(remote) {
   if (remote.shots) remote.shots.forEach(r => {
+    if (dirtyQueue.shots[r.ID]) return; // keep local pending edit
     const loc = getShotState(r.ID);
-    const rTs = Number(r.UpdatedAt) || 0;
+    const rTs = Number(r.SyncTS ?? r.UpdatedAt) || 0;
     if (rTs >= (loc.ts || 0)) {
       db.shots[r.ID] = {
         owner: r.Owner || 'Both',
         steps: [!!r.Mocap_Anim, !!r.MD_FX, !!r.Cam_Light, !!r.EXR_Render, !!r.Nuke_Comp, !!r.Edit_Grade],
-        notes: r.Notes || '', ts: rTs, by: r.UpdatedBy || 'Cloud'
+        notes: r.Notes || '', ts: rTs, by: r.UpdatedBy || ''
       };
     }
   });
   const mergeGrp = (rows, bucket, keys) => {
     if (!rows) return;
     rows.forEach(r => {
+      if (dirtyQueue[bucket][r.ID]) return;
       const loc = db[bucket][r.ID] || { ts:0 };
-      const rTs = Number(r.UpdatedAt) || 0;
+      const rTs = Number(r.SyncTS ?? r.UpdatedAt) || 0;
       if (rTs >= (loc.ts || 0)) {
-        db[bucket][r.ID] = { owner: r.Owner || 'Both', steps: keys.map(k => !!r[k]), ts: rTs, by: r.UpdatedBy || 'Cloud' };
+        db[bucket][r.ID] = { owner: r.Owner || 'Both', steps: keys.map(k => !!r[k]), ts: rTs, by: r.UpdatedBy || '' };
       }
     });
   };
-  mergeGrp(remote.assets, 'assets', ['Step1','Step2','Step3','Step4','Step5','Step6']);
-  mergeGrp(remote.envs, 'envs', ['Blockout','Scatter_Geo','Texture_Shade','Base_Light','Master_Scene']);
-  mergeGrp(remote.cast, 'cast', ['Step1','Step2','Step3','Step4']);
-  if (typeof remote.scratchpad === 'string' && remote.scratchpad.length > 0) {
+  mergeGrp(remote.assets, 'assets', BUCKET_KEYS.assets);
+  mergeGrp(remote.envs, 'envs', BUCKET_KEYS.envs);
+  mergeGrp(remote.cast, 'cast', BUCKET_KEYS.cast);
+  if (!dirtyQueue.scratch && typeof remote.scratchpad === 'string' && remote.scratchpad.length > 0) {
     db.scratchpad = remote.scratchpad;
-    document.getElementById('global-scratch').value = db.scratchpad;
+    if (document.activeElement.id !== 'global-scratch') {
+      document.getElementById('global-scratch').value = db.scratchpad;
+    }
   }
 }
 
-async function pushToCloud() {
+async function pushToCloud(silent = false, forceFull = false) {
   if (!db.gasUrl) return openCloudModal();
-  const btn = document.getElementById('push-btn'); btn.textContent = 'Pushing...';
+  if (isSyncing) return;
+  isSyncing = true;
+  const btn = document.getElementById('push-btn');
+  if (!silent) btn.textContent = 'Pushing...';
+  const snapshotQueue = dirtyQueue;
+  dirtyQueue = { shots:{}, assets:{}, envs:{}, cast:{}, scratch:false };
   try {
-    const res = await fetch(db.gasUrl, { method:'POST', body:JSON.stringify(buildSyncPayload()), headers:{'Content-Type':'text/plain;charset=utf-8'} });
+    const origQ = dirtyQueue; dirtyQueue = snapshotQueue;
+    const payload = buildDeltaPayload(forceFull);
+    dirtyQueue = origQ;
+
+    const res = await fetch(db.gasUrl, { method:'POST', body:JSON.stringify(payload), headers:{'Content-Type':'text/plain;charset=utf-8'} });
     const merged = await res.json();
     applyRemoteData(merged);
     dirty = false;
     const b = document.getElementById('sync-status');
-    b.textContent = 'Synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+    b.textContent = 'Auto-Synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
     b.className = 'sync-badge ok';
+    if (!silent) playTone(980, 0.08);
     saveDB(); renderShots(); renderAssets(); selectShot(activeShot);
-  } catch (e) { alert('Push failed—check Web App URL & permissions.'); }
+  } catch (e) {
+    // Restore queue on failure so nothing is lost
+    Object.keys(snapshotQueue).forEach(k => { if (k!=='scratch') Object.assign(dirtyQueue[k], snapshotQueue[k]); });
+    if (snapshotQueue.scratch) dirtyQueue.scratch = true;
+    const b = document.getElementById('sync-status');
+    b.textContent = 'Retry Sync'; b.className = 'sync-badge dirty';
+    if (!silent) alert('Push failed—check Web App URL & deployment.');
+  }
+  isSyncing = false;
   btn.textContent = 'Push ⇧';
 }
 
-async function pullFromCloud() {
-  if (!db.gasUrl) return openCloudModal();
-  const btn = document.getElementById('pull-btn'); btn.textContent = 'Pulling...';
+async function pullFromCloud(silent = false) {
+  if (!db.gasUrl || isSyncing) return;
+  isSyncing = true;
+  const btn = document.getElementById('pull-btn');
+  if (!silent) btn.textContent = 'Pulling...';
   try {
     const res = await fetch(db.gasUrl, { redirect:'follow' });
     const remote = await res.json();
+    if ((!remote.shots || remote.shots.length === 0) && !silent) {
+      isSyncing = false;
+      await pushToCloud(true, true); // Seed empty sheet once
+      btn.textContent = 'Pull ⇩';
+      return;
+    }
     applyRemoteData(remote);
-    dirty = false;
-    const b = document.getElementById('sync-status');
-    b.textContent = 'Pulled ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-    b.className = 'sync-badge ok';
+    if (!dirty) {
+      const b = document.getElementById('sync-status');
+      b.textContent = 'Synced ' + new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+      b.className = 'sync-badge ok';
+    }
+    if (!silent) playTone(760, 0.07);
     saveDB(); renderShots(); renderAssets(); selectShot(activeShot);
-  } catch (e) { alert('Pull failed—check Web App URL.'); }
+  } catch (e) {
+    if (!silent) alert('Pull failed—check Web App URL.');
+  }
+  isSyncing = false;
   btn.textContent = 'Pull ⇩';
 }
 
@@ -1239,9 +1455,10 @@ function startCountdown() {
     const d = Math.floor(diff / 86400000);
     const h = Math.floor((diff % 86400000) / 3600000);
     const m = Math.floor((diff % 3600000) / 60000);
-    el.textContent = `LOCK 01 MAR 2027 • ${d}D ${h}H ${m}M`;
+    const s = Math.floor((diff % 60000) / 1000);
+    el.textContent = `01 MAR 2027 • ${String(d).padStart(2,'0')}D:${String(h).padStart(2,'0')}H:${String(m).padStart(2,'0')}M:${String(s).padStart(2,'0')}S`;
   };
-  tick(); setInterval(tick, 30000);
+  tick(); setInterval(tick, 1000);
 }
 
 let mbCat = 'all';
@@ -1282,8 +1499,65 @@ function renderBibleGalleries() {
   document.getElementById('sb-sheets-gallery').innerHTML = sheets.join('');
 }
 
+// Global Keyboard Shortcuts
+document.addEventListener('keydown', (e) => {
+  const boot = document.getElementById('boot-screen');
+  if (boot && !boot.classList.contains('hidden')) {
+    if (e.key === 'Enter') initSystem();
+    return;
+  }
+  const tag = document.activeElement.tagName;
+  const typing = (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT');
+
+  if (e.key === 'Escape') {
+    document.getElementById('lightbox').classList.remove('open');
+    document.getElementById('cloud-modal').classList.remove('open');
+    document.getElementById('shortcuts-modal').classList.remove('open');
+    if (document.body.classList.contains('zen-mode')) document.body.classList.remove('zen-mode');
+    return;
+  }
+  if (typing) return;
+
+  if (e.key === '?') { openShortcuts(); return; }
+  if (e.key.toLowerCase() === 'z') { toggleZen(); return; }
+  if (e.key === '/') { e.preventDefault(); goTab(1); document.getElementById('shot-q').focus(); return; }
+
+  // Shift + 1..6 toggles steps on active shot
+  if (e.shiftKey && e.code.startsWith('Digit')) {
+    const n = Number(e.code.replace('Digit',''));
+    if (n >= 1 && n <= 6) { e.preventDefault(); toggleShotStep(activeShot, n - 1); }
+    return;
+  }
+  // 1..5 switches tabs
+  if (!e.shiftKey && !e.ctrlKey && ['1','2','3','4','5'].includes(e.key)) {
+    goTab(Number(e.key) - 1);
+    return;
+  }
+  // Prev / Next shot
+  if (e.key === 'ArrowRight' || e.key.toLowerCase() === 'j') {
+    const idx = SHOTS.findIndex(s => s[0] === activeShot);
+    if (idx < SHOTS.length - 1) selectShot(SHOTS[idx + 1][0]);
+  } else if (e.key === 'ArrowLeft' || e.key.toLowerCase() === 'k') {
+    const idx = SHOTS.findIndex(s => s[0] === activeShot);
+    if (idx > 0) selectShot(SHOTS[idx - 1][0]);
+  } else if (e.key === ' ' && document.getElementById('tab-shots').classList.contains('active')) {
+    e.preventDefault();
+    const lb = document.getElementById('lightbox');
+    if (lb.classList.contains('open')) lb.classList.remove('open');
+    else {
+      const idx = SHOTS.findIndex(s => s[0] === activeShot);
+      const sb = getPanelCoords(idx);
+      openLightbox(sb.pageFile, `Storyboard Sheet ${sb.pageNum} — Shot ${activeShot}`);
+    }
+  }
+});
+
 // Init
 const sc = localStorage.getItem('narsanhar_v2_scale'); if (sc) setScale(sc);
+const th = localStorage.getItem('narsanhar_theme') || 'crimson';
+setTheme(th); document.getElementById('theme-sel').value = th;
+document.getElementById('mute-btn').textContent = muted ? '🔇' : '🔊';
+if (sessionStorage.getItem('narsanhar_booted')) document.getElementById('boot-screen').classList.add('hidden');
 document.getElementById('user-role').value = db.user || 'Ashish';
 document.getElementById('global-scratch').value = db.scratchpad || '';
 document.getElementById('recipes-grid').innerHTML = RECIPES.map(([t, b]) => `<div class="card"><h3>${t}</h3><p style="font-size:0.9rem;color:var(--muted)">${b}</p></div>`).join('');
@@ -1295,6 +1569,13 @@ renderBibleGalleries();
 renderMoodboard();
 updateStats();
 startCountdown();
+
+// Auto-Pull on open + Background Poll every 25s
+pullFromCloud(true);
+setInterval(() => {
+  const tag = document.activeElement.tagName;
+  if (!dirty && !isSyncing && tag !== 'TEXTAREA' && tag !== 'INPUT') pullFromCloud(true);
+}, 25000);
 </script>
 </body>
 </html>

@@ -119,9 +119,9 @@
   .view.active { display: block; animation: fadeIn 0.16s ease; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
 
-  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr)); gap: 14px; margin-bottom: 18px; }
-  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 16px; margin-bottom: 18px; }
-  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 440px), 1fr)); gap: 16px; margin-bottom: 18px; }
+  .grid-4 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr)); gap: 16px; margin-bottom: 22px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr)); gap: 18px; margin-bottom: 22px; }
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 500px), 1fr)); gap: 18px; margin-bottom: 22px; }
   .card {
     background: var(--panel);
     border: 1px solid var(--border);
@@ -170,10 +170,11 @@
   .sb-panel-wrap { background: #fff; border-radius: 8px; overflow: hidden; border: 2px solid var(--border); position: relative; aspect-ratio: 37 / 20; width: 100%; max-width: 462px; cursor: pointer; }
   .sb-panel-crop { width: 100%; height: 100%; background-repeat: no-repeat; background-size: 364.502% 476%; image-rendering: auto; }
   .sb-caption { position: absolute; bottom: 6px; right: 6px; background: rgba(11,13,17,0.88); color: #fff; font-family: var(--font-mono); font-size: 0.68rem; padding: 3px 8px; border-radius: 4px; }
-  .card-thumbs { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
-  .card-thumb { width: 76px; height: 48px; border-radius: 5px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; background: #000; }
+  .card-thumbs { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; }
+  .card-thumb { width: 124px; height: 76px; border-radius: 6px; overflow: hidden; border: 1px solid var(--border); cursor: pointer; background: #000; transition: transform 0.15s, border-color 0.15s; }
+  .card-thumb:hover { transform: scale(1.04); border-color: var(--cyan); }
   .card-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
-  .mb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 12px; }
+  .mb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 270px), 1fr)); gap: 16px; }
   .mb-card { background: var(--panel); border: 1px solid var(--border); border-radius: 9px; overflow: hidden; cursor: pointer; transition: 0.15s; }
   .mb-card:hover { border-color: var(--crimson); transform: translateY(-2px); }
   .mb-card img { width: 100%; aspect-ratio: 16/9; object-fit: cover; display: block; background: #000; }
@@ -181,6 +182,10 @@
   .mb-meta h4 { font-size: 0.82rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .mb-meta p { font-size: 0.7rem; color: var(--muted); font-family: var(--font-mono); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   @media (max-width: 1280px) { .insp-top-grid { grid-template-columns: 1fr; } }
+  @media (max-width: 768px) {
+    header { position: static; }
+    .brand small { display: none; }
+  }
 
   .pill-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 10px 0 14px; }
   .step-pill { background: var(--panel-2); border: 1px solid var(--border); color: var(--muted); padding: 5px 11px; border-radius: 99px; font-family: var(--font-mono); font-size: 0.74rem; font-weight: 700; cursor: pointer; user-select: none; }
@@ -475,11 +480,11 @@
       </div>
     </div>
 
-    <h3 style="margin:12px 0 10px;">Concept Art & Character Turnaround Gallery</h3>
-    <div class="ref-strip" id="concept-gallery" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); margin-bottom:20px;"></div>
+    <h3 style="margin:14px 0 12px;">Concept Art & Character Turnaround Gallery</h3>
+    <div class="ref-strip" id="concept-gallery" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; margin-bottom:24px;"></div>
 
-    <h3 style="margin:12px 0 10px;">All 17 Storyboard Sheets (Click to Enlarge)</h3>
-    <div class="ref-strip" id="sb-sheets-gallery" style="grid-template-columns:repeat(auto-fill,minmax(190px,1fr)); margin-bottom:20px;"></div>
+    <h3 style="margin:14px 0 12px;">All 17 Storyboard Sheets (Click to Enlarge)</h3>
+    <div class="ref-strip" id="sb-sheets-gallery" style="grid-template-columns:repeat(auto-fill,minmax(260px,1fr)); gap:14px; margin-bottom:24px;"></div>
 
     <h3 style="margin:12px 0 10px;">Cinematic Visual Moodboard (163 Film & Casting References)</h3>
     <div class="controls">

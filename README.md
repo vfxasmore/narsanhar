@@ -11,7 +11,8 @@
 
 ## Live Links (GitHub Pages)
 - **Pre-Production Master Showcase:** [https://vfxasmore.github.io/narsanhar/](https://vfxasmore.github.io/narsanhar/)
-- **Unified Studio OS v2.6 (Production & Mocap Tracker):** [https://vfxasmore.github.io/narsanhar/studio/](https://vfxasmore.github.io/narsanhar/studio/)
+- **Unified Studio OS v2.6 (Live Production):** [https://vfxasmore.github.io/narsanhar/studio/](https://vfxasmore.github.io/narsanhar/studio/)
+- **Live Demo Edition (2nd-Account Demo Sheet):** [https://vfxasmore.github.io/narsanhar/demo/](https://vfxasmore.github.io/narsanhar/demo/)
 
 ---
 
@@ -32,7 +33,9 @@
 ```text
 ├── index.html                        # Public Pre-Production Showcase (41 spreads + 163 moodboards)
 ├── studio/
-│   └── index.html                    # Unified Studio OS v2.6 (147-Board Tracker, Mocap Studio, 2-Way Google Sheet Auto-Sync)
+│   └── index.html                    # Unified Studio OS v2.6 (Live Co-Director Google Sheet Auto-Sync)
+├── demo/
+│   └── index.html                    # Live Demo Edition (Connected to Separate Demo Google Sheet)
 ├── assets/                           # Character turnarounds, concept art, 17 storyboard sheets, 163 moodboard refs
 ├── .nojekyll                         # Direct static serving on GitHub Pages
 └── README.md
